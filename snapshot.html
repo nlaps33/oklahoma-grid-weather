@@ -309,6 +309,37 @@ body.mapfs-on{overflow:hidden}
 .tvtl input{position:absolute;left:-6px;top:18px;width:calc(100% + 2px);opacity:0;height:44px;cursor:grab;touch-action:none;margin:0;z-index:2}.tvdots i.on{width:5px;height:5px;box-shadow:none;background:#7d8694}.tvknob{position:absolute;top:-2px;width:20px;height:20px;margin-left:-10px;border-radius:50%;background:#4fb7f0;box-shadow:0 0 0 4px rgba(79,183,240,.28),0 2px 6px rgba(0,0,0,.5);pointer-events:none;z-index:1}
 .scrub .trk .bar{background:radial-gradient(circle,#7d8694 1.4px,transparent 1.6px) 0 50%/12px 6px repeat-x!important;height:6px!important}
 .scrub .knob{background:#4fb7f0!important;box-shadow:0 0 0 4px rgba(79,183,240,.25)!important;border:0!important}
+
+/* ===== Dec 6 simple home screen (Weather Channel style top) ===== */
+.snapban{margin-top:10px;background:#fff3c4;color:#3a2a00;border-radius:12px;padding:9px 12px;font-weight:700;font-size:13px}.snapban a{color:#0b3a7a}
+.heard{margin:2px 0 4px;font-size:13px;opacity:.85;font-style:italic}
+.nowcard{margin-top:12px;border-radius:22px;padding:16px 16px 14px;color:#fff;background:linear-gradient(160deg,#0d2f66 0%,#1d5fd1 60%,#3d8bff 100%);box-shadow:0 10px 30px rgba(0,0,0,.45);border:1px solid rgba(185,220,255,.5)}
+.nc-top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.nc-place{background:none;border:0;color:#fff;font-size:20px;font-weight:800;padding:0;cursor:pointer;text-align:left}.nc-place span{font-size:12px;font-weight:700;opacity:.8;text-decoration:underline;margin-left:4px}
+.nc-src{font-size:11.5px;opacity:.85}.nc-link{background:none;border:0;color:#fff;text-decoration:underline;font-size:11.5px;padding:0;cursor:pointer}
+.nc-btn{margin-top:8px;border:1px solid #fff;background:none;color:#fff;border-radius:10px;padding:8px 14px;font-weight:700}
+.nc-main{display:flex;justify-content:space-between;align-items:center;margin-top:4px}
+.nc-temp{font-size:84px;line-height:1;font-weight:300;letter-spacing:-2px}.nc-cond{font-size:20px;font-weight:700;margin-top:2px}.nc-sub{font-size:14px;opacity:.9;margin-top:4px}
+.nc-tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+.nc-tile{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);border-radius:14px;padding:9px 10px;min-width:0}
+.nc-tile span{display:block;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;opacity:.85}.nc-tile b{display:block;font-size:22px;font-weight:800;margin-top:2px;white-space:nowrap}.nc-tile b small{font-size:12px;font-weight:700}
+.nc-tile em{display:block;font-style:normal;font-size:11.5px;opacity:.9;margin-top:2px}
+.backhome{margin-top:8px;border:1px solid #7cc7ff;background:rgba(14,30,60,.85);color:#fff;border-radius:999px;padding:7px 14px;font-weight:700;font-size:13px;cursor:pointer}
+.card.days,.card.hourly,.card.drone,.card.gauge,.card.more,.card.picker,.card.desk{margin-top:14px}
+.dl{display:grid;grid-template-columns:58px 34px 1fr auto;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid rgba(20,40,70,.15)}.dl:last-of-type{border:0}
+.dl-n{font-size:15px}.dl-c{font-size:14px;font-weight:600;min-width:0}.dl-c small{display:block;font-weight:500;font-size:12px;color:#2b323c}.dl-t{font-size:17px;white-space:nowrap}.dl-t b{font-size:18px}
+.hw{font-size:11px;color:#0b3a7a;font-weight:700}
+.dlim{display:inline-flex;gap:4px;align-items:center;font-size:12px;margin-left:auto;font-weight:700}.drone .tabs{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.dbest{font-size:15px;margin:10px 0 6px}
+.wbars{display:flex;gap:3px;align-items:flex-end;height:150px;overflow-x:auto;padding:4px 0}
+.wb{flex:1 0 22px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;font-size:10px}
+.wb b{font-size:10.5px}.wb span{font-size:10px;margin-top:2px}.wb small{font-size:10px;color:#3b4552}
+.wb .wg{display:flex;align-items:flex-end;width:100%;border-radius:4px 4px 0 0;min-height:3px}.wb .ws{display:block;width:100%;border-radius:4px 4px 0 0;background:rgba(0,0,0,.22)}
+.wb.r-go .wg{background:#2fae5b}.wb.r-iffy .wg{background:#e0a419}.wb.r-no .wg{background:#d63a3a}.wb.r-wet .wg{background:#4a7fd6}.wb.night{opacity:.45}
+.wleg{display:flex;flex-wrap:wrap;gap:10px;font-size:11.5px;margin-top:6px}.wleg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+.wleg .l-go{background:#2fae5b}.wleg .l-iffy{background:#e0a419}.wleg .l-no{background:#d63a3a}.wleg .l-wet{background:#4a7fd6}.wleg .l-nt{background:#8a94a3}
+.more>summary{cursor:pointer;list-style:none}.more .card{background:none!important;border:0!important;box-shadow:none!important;padding:0;backdrop-filter:none}
+@media (max-width:420px){.nc-temp{font-size:72px}.nc-tile b{font-size:19px}.nc-tile{padding:8px}}
 </style>
 </head>
 <body>
@@ -577,17 +608,17 @@ function RiskChart({S,h,setH}){
 let sample=null,tts=null,dict=null;
 function summaryFor(it,S){const f=S.slice(NOW,NOW+49);const tot=f.reduce((a,s)=>a+s.rain,0);const pk=f.reduce((a,s,i)=>s.risk>a.v?{v:s.risk,i}:a,{v:-1,i:0});const pr=f.reduce((a,s,i)=>s.rain>a.v?{v:s.rain,i}:a,{v:-1,i:0});const pg=f.reduce((a,s,i)=>s.wg>a.v?{v:s.wg,i}:a,{v:-1,i:0});
   const sv=severity(S);const now=S[NOW];
-  return {place:it.label,type:it.type,next48_rain_in:+fmt(tot),nws_official_qpf_in:isHub(it.lat,it.lon)&&!it.seg?+fmt(D.nws.qpf.reduce((a,b)=>a+b,0)/1000):null,
+  const nrr=rainFull(it.lat,it.lon);return {place:it.label,type:it.type,next48_rain_in:+fmt(nrr.f48!=null?nrr.f48:tot),rain_today_in:nrr.local_days?+fmt(nrr.local_days[6].in):null,past24_rain_in:nrr.h24!=null?+fmt(nrr.h24):null,nws_official_qpf_in:isHub(it.lat,it.lon)&&!it.seg?+fmt(D.nws.qpf.reduce((a,b)=>a+b,0)/1000):null,
     peak_rain_rate_in_hr:+fmt(pr.v),peak_rain_time:cst(pr.i).day+' '+cst(pr.i).hm+' CST',peak_gust_mph:Math.round(pg.v),peak_gust_time:cst(pg.i).day+' '+cst(pg.i).hm+' CST',
-    peak_grid_impact_risk_pct:pk.v,peak_risk_time:cst(pk.i).day+' '+cst(pk.i).hm+' CST',storm_severity:sv.label,severity_reasons:sv.why,
+    ...(GRIDON?{peak_grid_impact_risk_pct:pk.v}:{peak_storm_risk_pct:pk.v}),peak_risk_time:cst(pk.i).day+' '+cst(pk.i).hm+' CST',storm_severity:sv.label,severity_reasons:sv.why,
     now:{temp_f:Math.round(now.temp),rh_pct:Math.round(now.rh),wind_mph:Math.round(now.ws),gust_mph:Math.round(now.wg),wind_from:cardinal(now.dir),lightning_pct:Math.round(now.thu)}}}
 const seriesFor=it=>it.seg?lineSeries(it.seg):pointSeries(it.lat,it.lon);
 function localAnswer(it,S){const s=summaryFor(it,S);
-  return `${s.place}: about ${fmt(s.next48_rain_in)} in of rain in the next 48 hours (model)${s.nws_official_qpf_in!=null?`, NWS official ${fmt(s.nws_official_qpf_in)} in`:''}. Heaviest around ${s.peak_rain_time} at ${fmt(s.peak_rain_rate_in_hr)} in/hr. Storm severity ${s.storm_severity}. ${GRIDON?'Grid impact':'Storm'} risk peaks at ${s.peak_grid_impact_risk_pct}% ${s.peak_risk_time}; strongest gusts ${s.peak_gust_mph} mph ${s.peak_gust_time}.`}
+  return `${s.place}: about ${fmt(s.next48_rain_in)} in of rain expected in the next 48 hours${s.nws_official_qpf_in!=null?`, NWS official ${fmt(s.nws_official_qpf_in)} in`:''}. Heaviest around ${s.peak_rain_time} at ${fmt(s.peak_rain_rate_in_hr)} in/hr. Storm severity ${s.storm_severity}. ${GRIDON?'Grid impact':'Storm'} risk peaks at ${s.peak_grid_impact_risk_pct??s.peak_storm_risk_pct}% ${s.peak_risk_time}; strongest gusts ${s.peak_gust_mph} mph ${s.peak_gust_time}.`}
 const TOOLS=[
  {name:'search_assets',description:'Search the Bradley, OK 20-mile zone: towns, 138 kV and 69 kV line segments (HIFLD id, owner, from/to), substations and line nodes, gas processing plants, compressor stations, Mesonet stations. Also selects the top hit on the map.',inputSchema:{type:'object',properties:{query:{type:'string'}},required:['query']},
   execute:({query})=>{const r=search(query);if(r[0])window.__select(r[0]);return r.slice(0,6).map(it=>({type:it.type,name:it.label,detail:it.sub,lat:+it.lat.toFixed(4),lon:+it.lon.toFixed(4),miles_from_bradley:+fmt(miles(LA,LO,it.lat,it.lon),1)}))}},
- {name:'forecast_at',description:'48-hour rain, storm severity, grid impact risk and current conditions at a lat/lon, or along a line if line_id (HIFLD id) is given. Selects it on the map.',inputSchema:{type:'object',properties:{lat:{type:'number'},lon:{type:'number'},line_id:{type:'string'},label:{type:'string'}}},
+ {name:'forecast_at',description:'48-hour rain, storm severity, storm risk and current conditions at a lat/lon, or along a line if line_id (HIFLD id) is given. Selects it on the map.',inputSchema:{type:'object',properties:{lat:{type:'number'},lon:{type:'number'},line_id:{type:'string'},label:{type:'string'}}},
   execute:({lat,lon,line_id,label})=>{let it=line_id&&INDEX.find(i=>i.key==='seg:'+line_id);if(!it){if(lat==null)return {error:'give lat/lon or line_id'};it={type:'Point',key:'pt:'+lat+lon,label:label||lat+', '+lon,sub:'',lat,lon}}
    window.__select(it);window.__cap&&window.__cap('fc',summaryFor(it,seriesFor(it)));if(!it.seg&&!inFine(it.lat,it.lon))return {...summaryFor(it,seriesFor(it)),warning:'outside the high-resolution grid; values are edge estimates'};return summaryFor(it,seriesFor(it))}},
  {name:'rank_lines',description:'Rank 138 kV segments by peak grid impact risk over the next 48 hours. Segments a tracked storm cell is projected to cross in the next 60 minutes come first, with direct_cell_impact_min.',inputSchema:{type:'object',properties:{}},execute:()=>{const r=window.__rank().slice(0,8);window.__cap&&window.__cap('rank',r);return r}},
@@ -595,9 +626,9 @@ const TOOLS=[
   execute:({lat,lon,miles:m})=>{const r={radar_time:'4:50 PM CST',cells:stormsNear(lat,lon,m||40),projected_grid_impacts_next_60_min:Object.values(IMPACTS).sort((a,b)=>a.m-b.m).slice(0,12).map(x=>({asset:x.label,type:x.kind,cell:x.cell,minutes:x.m,time:clockAfter(x.m)+' CST'}))};window.__cap&&window.__cap('storms',r);return r}},
  {name:'warnings_at',description:'NWS warnings (tornado / severe thunderstorm polygons) in the snapshot that contain a lat/lon, plus every warning touching the 20-mile zone and the active watches.',inputSchema:{type:'object',properties:{lat:{type:'number'},lon:{type:'number'}},required:['lat','lon']},
   execute:({lat,lon})=>{const r={snapshot_note:'Warning polygons captured about 4:20 PM CST',containing_point:warningsAt(lat,lon),zone_warnings:D.warns.map(w=>({type:w.tor?'Tornado Warning':'Severe Thunderstorm Warning',counties:w.area,until:fmtExp(w.exp)})),watches:['Tornado Watch 708 until 10 PM CST','Flood Watch until 2 AM CST Sun']};window.__cap&&window.__cap('warn',r);return r}},
- {name:'live_storm_desk',description:'LIVE feeds for the current zone (hosted live mode only): NEXRAD storm cells with hail size, POSH/POH, mesocyclone and TVS flags and NWS motion; projected grid asset hits in the next 60 min; MRMS radar+gauge rainfall for 1, 3, 6, 12, 24, 48, 72 h; HRRR 15-minute rain for the next 2 h; SPC Day 1-3 outlook at the point; local storm reports in the last 24 h within 75 mi.',inputSchema:{type:'object',properties:{}},
+ {name:'live_storm_desk',description:'LIVE feeds for the current zone (hosted live mode only): NEXRAD storm cells with hail size, POSH/POH, mesocyclone and TVS flags and NWS motion; projected grid asset hits in the next 60 min; HRRR 15-minute rain for the next 2 h; SPC Day 1-3 outlook at the point; local storm reports in the last 24 h within 75 mi.',inputSchema:{type:'object',properties:{}},
   execute:()=>{if(!LIVE)return {mode:'snapshot',note:'Live feeds run only on the hosted version (?mode=live). Use storm_cells and warnings_at for the Dec 5 snapshot.'};if(!DESK)return {note:'live feeds still loading'};const d=DESK;
-   return {place:d.center.name||'zone',updated:new Date(d.t).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}),cells:(d.cells||[]).filter(c=>c.dist<=90).slice(0,10).map(c=>({cell:c.id,max_dbz:c.max_dbz,hail_in:c.max_size,posh_pct:c.posh,poh_pct:c.poh,meso:c.meso,tvs:c.tvs,moving:c.toward+' '+c.mph+' mph',miles_now:+fmt(c.dist,1),closest_mi:+fmt(c.closest_mi,1),closest_in_min:c.closest_min,scan_age_min:c.age_min})),grid_hits_next_60_min:Object.values(d.impacts||{}).sort((a,b)=>a.m-b.m).slice(0,12),mrms_in:d.mrms,hrrr_15min_in:d.hrrr15,spc:d.spc_at,storm_reports:(d.lsr||[]).slice(0,10).map(r=>({type:r.type,mag:r.mag,unit:r.unit,where:r.city+', '+r.st,miles:+fmt(r.d,0),time:r.time,remark:r.remark})),errors:d.errors}}},
+   return {place:d.center.name||'zone',updated:new Date(d.t).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}),cells:(d.cells||[]).filter(c=>c.dist<=90).slice(0,10).map(c=>({cell:c.id,max_dbz:c.max_dbz,hail_in:c.max_size,posh_pct:c.posh,poh_pct:c.poh,meso:c.meso,tvs:c.tvs,moving:c.toward+' '+c.mph+' mph',miles_now:+fmt(c.dist,1),closest_mi:+fmt(c.closest_mi,1),closest_in_min:c.closest_min,scan_age_min:c.age_min})),grid_hits_next_60_min:Object.values(d.impacts||{}).sort((a,b)=>a.m-b.m).slice(0,12),hrrr_15min_in:d.hrrr15,spc:d.spc_at,storm_reports:(d.lsr||[]).slice(0,10).map(r=>({type:r.type,mag:r.mag,unit:r.unit,where:r.city+', '+r.st,miles:+fmt(r.d,0),time:r.time,remark:r.remark})),errors:d.errors}}},
  {name:'find_place',description:'Find any US city, town, village or ZIP code (35,000 places incl. small towns) and return its lat/lon. Accepts "Canton, Ohio", "Naples FL", "Yukon OK" or "73434". Always use this first for a place outside the Bradley zone.',inputSchema:{type:'object',properties:{query:{type:'string'}},required:['query']},
   execute:({query})=>{const r=findPlaces(query);if(!r.length)return {matches:[],hint:'Not in the place list. Use your own knowledge of the town\'s approximate lat/lon and call rainfall_at with it, saying the location is approximate.'};return {matches:r.map(p=>({name:placeName(p),lat:p.lat,lon:p.lon,zips:p.z.slice(0,4).join(' ')}))}}},
  {name:'rainfall_at',description:'Rainfall at ANY lat/lon in the contiguous US as of 8 PM CST Sat Dec 5 2026: rolling past 8 h, 24 h, 48 h, 7 days, 10 days, next 24 h and 48 h, daily totals by the place local midnight-to-midnight days (6 past days, today so far plus rest-of-today forecast, next 2 days), and for Oklahoma also last 30 and 90 days. Use for every "how much rain" question.',inputSchema:{type:'object',properties:{lat:{type:'number'},lon:{type:'number'},label:{type:'string'}},required:['lat','lon']},
@@ -754,8 +785,8 @@ async function nwsHourly(lat,lon){const pt=await WDP._json(LIVE_EP.nwsPoint(+lat
   const kmh=v=>v*0.621371,F=v=>v*9/5+32;
   const time=[...Array(N)].map((_,i)=>new Date(t0+i*H+off*1000).toISOString().slice(0,16));
   return {src:'NWS',utc_offset_seconds:off,hourly:{time,temperature_2m:ser('temperature',F),relative_humidity_2m:ser('relativeHumidity',v=>v),dew_point_2m:ser('dewpoint',F),precipitation:ser('quantitativePrecipitation',(v,n)=>v/25.4/n),precipitation_probability:ser('probabilityOfPrecipitation',v=>v),wind_speed_10m:ser('windSpeed',kmh),wind_gusts_10m:ser('windGust',kmh),wind_direction_10m:ser('windDirection',v=>v)}}}
-async function fcAnswer(p,text){const name=placeName(p);let o;try{o=await nwsHourly(+(+p.lat).toFixed(4),+(+p.lon).toFixed(4))}catch(e){try{o=await WDP._json(fcURL(+(+p.lat).toFixed(3),+(+p.lon).toFixed(3)))}catch(e2){return name+': the live forecast could not be reached just now. Try again in a minute.'}}
-  const h=o.hourly,off=o.utc_offset_seconds||0,nowL=Date.now()+off*1000,[a,b,lab]=fcWindow(text,nowL),met=fcMetric(text);
+async function fcAnswer(p,text){const name=p.n?placeName(p):p.name;const W=await getWx({name,lat:p.lat,lon:p.lon});if(!W||W.error||!W.H||!W.H.length)return name+': '+(W&&W.error||'hourly forecast data is not available for this place in the saved Dec 5 data.');const o=wxAsOM(W);
+  const h=o.hourly,off=0,nowL=o.nowL,[a,b,lab]=fcWindow(text,nowL),met=fcMetric(text);
   const idx=h.time.map((t,i)=>[Date.parse(t+'Z'),i]).filter(([t])=>t>=a-1800000&&t<b).map(x=>x[1]);
   if(!idx.length)return name+': the forecast does not reach '+lab+' yet (it covers about 7 days).';
   const tm=i=>new Date(Date.parse(h.time[i]+'Z')).toLocaleString('en-US',{hour:'numeric',timeZone:'UTC'})+((b-a)>26*3600000?' '+new Date(Date.parse(h.time[i]+'Z')).toLocaleDateString('en-US',{weekday:'short',timeZone:'UTC'}):'');
@@ -765,7 +796,7 @@ async function fcAnswer(p,text){const name=placeName(p);let o;try{o=await nwsHou
   const rainTot=idx.reduce((s,i)=>s+(h.precipitation[i]||0),0);const L=lab.charAt(0).toUpperCase()+lab.slice(1);
   const wr=h.wind_speed_10m[wsN]<3?`up to ${r0(h.wind_speed_10m[wsI])} mph (calm at times)`:`${r0(h.wind_speed_10m[wsN])}–${r0(h.wind_speed_10m[wsI])} mph`;const wind=`winds ${dir} ${wr}, strongest around ${tm(wsI)}, with gusts up to ${r0(h.wind_gusts_10m[gI])} mph around ${tm(gI)}`;
   const temp=`high ${r0(h.temperature_2m[tI])}°F around ${tm(tI)}, low ${r0(h.temperature_2m[tN])}°F around ${tm(tN)}`;
-  const pop=(h.precipitation_probability[pI]||0)<5?'no rain expected':`${r0(h.precipitation_probability[pI])}% chance of rain at its highest, around ${tm(pI)}${rainTot>=0.01?`, about ${fmt(rainTot)} in expected`:', little or no rain expected'}`;
+  const pop=(h.precipitation_probability[pI]||0)<5?'no rain expected':`${r0(h.precipitation_probability[pI])}% chance of rain at its highest, around ${tm(pI)}${o.noAmt?'':rainTot>=0.01?`, about ${fmt(rainTot)} in expected`:', little or no rain expected'}`;
   window.__cap&&window.__cap('fcq',{place:name,lab,met});
   let head;
   if(met==='wind')head=`${name}, ${lab}: ${wind}.`;
@@ -777,24 +808,18 @@ async function fcAnswer(p,text){const name=placeName(p);let o;try{o=await nwsHou
   else if(met==='pop')head=`${name}, ${lab}: ${pop.charAt(0).toUpperCase()+pop.slice(1)}.`;
   else head=`${name}, ${lab}: ${temp}.`;
   const extra=met==='wind'||met==='gust'?` Temperatures ${r0(h.temperature_2m[tN])}–${r0(h.temperature_2m[tI])}°F; ${pop}.`:met==='pop'?` ${L}: ${wind}; ${temp}.`:` ${L}: ${wind}; ${pop}.`;
-  return head+extra+(o.src==='NWS'?' Official NWS forecast, local time.':' Model forecast (Open-Meteo), local time.')}
+  return head+extra+(o.src==='live'?' Live forecast, same data as the top of the app, local time.':' Saved Dec 5 data, local time.')}
 const ASSETQ=/\b(kv|line|lines|substation|substations|plant|plants|compressor|mesonet|node|segment|tap|owner|transmission|cornville|purcell sub)\b|#\d+|unknown\d/i;
 const WINQ=/\b(last|past|previous)\s+(\d+\s*)?(h|hr|hrs|hours?|days?|week|month)\b|\b(today|yesterday|this week|so far|since midnight|tonight)\b/i;
 function rainWin(text){const s=text.toLowerCase();if(/\b(next|coming|tomorrow|forecast|expect)/.test(s))return 'f48';const m=s.match(/(\d+)\s*(h|hr|hrs|hours?|days?|d)\b/);
   if(m){const n=+m[1],d=/^d/.test(m[2]);const hrs=d?n*24:n;return hrs<=8?'h8':hrs<=24?'h24':hrs<=48?'h48':hrs<=72?'h72':hrs<=7*24?'d7':hrs<=10*24?'d10':'d30'}
   if(/week|7 days/.test(s))return 'd7';if(/month|30 days/.test(s))return 'd30';if(/yesterday|48/.test(s))return 'h48';return 'h24'}
-async function rainAnswer(p,text){const label=placeName(p),win=rainWin(text);let o=null,src='model';
-  if(LIVE){try{o=await WDP.rainfall(p.lat,p.lon,label)}catch(e){}}if(!o)o=rainTool({lat:p.lat,lon:p.lon,label});if(o.error)return label+' is outside the rainfall grid.';
-  let mr=null;if(LIVE){const MW={h24:'24H',h48:'48H',h72:'72H'}[win]||(win==='h8'?null:null);try{const ws=['01H','24H','48H','72H'];const v=await Promise.all(ws.map(w=>WDP._jsonFresh(LX.mrms(p.lat,p.lon,w),12000,300000).then(j=>{const x=parseFloat(j.value);return isNaN(x)?null:x/25.4}).catch(()=>null)));mr=Object.fromEntries(ws.map((w,i)=>[w,v[i]]))}catch(e){}}
-  const f2=v=>v==null?'—':(+v).toFixed(2);const W={h8:['last 8 hours',o.past_8h_in],h24:['last 24 hours',o.past_24h_in],h48:['last 48 hours',o.past_48h_in],h72:['last 72 hours',null],d7:['last 7 days',o.past_7d_in],d10:['last 10 days',o.past_10d_in],d30:['last 30 days',o.last_30d_in],f48:['next 48 hours (forecast)',o.next_48h_in]};
-  const mk={h24:'24H',h48:'48H',h72:'72H'}[win];let head;
-  if(mk&&mr&&mr[mk]!=null)head=`${label}: about ${f2(mr[mk])} in of rain in the ${W[win][0]} (radar-measured, MRMS).`;
-  else if(W[win][1]!=null)head=`${label}: about ${f2(W[win][1])} in of rain in the ${W[win][0]}${win==='f48'?'':' (model estimate)'}.`;
-  else head=`${label}: about ${f2(o.past_48h_in)} in of rain in the last 48 hours (model estimate).`;
-  const rest=[`Last 8 h ${f2(o.past_8h_in)} in`,`24 h ${f2(o.past_24h_in)} in`,`48 h ${f2(o.past_48h_in)} in`,`7 days ${f2(o.past_7d_in)} in`].concat(o.last_30d_in!=null?[`30 days ${f2(o.last_30d_in)} in`]:[]).join(', ');
-  const mtxt=mr&&mr['24H']!=null?` Radar-measured (MRMS): 1 h ${f2(mr['01H'])} in, 24 h ${f2(mr['24H'])} in, 72 h ${f2(mr['72H'])} in.`:'';
-  window.__cap&&window.__cap('nr',{...o,place:label,lat:p.lat,lon:p.lon});
-  return `${head} Model totals: ${rest}. Next 48 h forecast ${f2(o.next_48h_in)} in.${mtxt} As of ${o.as_of||NR_TIME}.`}
+async function rainAnswer(p,text){const label=p.n?placeName(p):p.name,win=rainWin(text);const W=await getWx({name:label,lat:p.lat,lon:p.lon});
+  if(!W||W.error)return label+': '+(W&&W.error||'outside the rainfall grid.');const r=W.rain;const f2=v=>v==null?'—':(+v).toFixed(2);
+  const s=text.toLowerCase();const w=/\btoday\b|so far|since midnight/.test(s)?'today':/tomorrow|next 24/.test(s)?'f24':win;
+  const L={today:['since midnight today',r.today],h8:['last 8 hours',r.h8],h24:['last 24 hours',r.h24],h48:['last 48 hours',r.h48],h72:['last 48 hours',r.h48],d7:['last 7 days',r.d7],d10:['last 7 days',r.d7],d30:['last 30 days',r.d30],f24:['next 24 hours (expected)',r.f24],f48:['next 48 hours (expected)',r.f48]}[w]||['last 24 hours',r.h24];
+  window.__cap&&window.__cap('nr',{place:label,lat:p.lat,lon:p.lon});
+  return `${label}: ${f2(L[1])} in of rain ${L[0].startsWith('since')?L[0]:(L[0].startsWith('next')?'in the '+L[0]:'in the '+L[0])}. Today so far ${f2(r.today)} in, last 24 h ${f2(r.h24)} in, last 7 days ${f2(r.d7)} in; next 24 h ${f2(r.f24)} in expected. ${W.src==='live'?'Live data, '+asOfTxt(W)+'.':'Saved Dec 5 data.'}`}
 window.__nrdbg=()=>({n:NRP.length,v:NRV.length,b:Array.from(NRV.slice(2755*14,2755*14+14)),p:NRP[2755]});
 window.__nr={findPlaces,extractPlace,extractPlace2,rainWin,placeName,get rainTool(){return rainTool},get rainFull(){return rainFull}};
 function localRain(p){const o=rainTool({lat:p.lat,lon:p.lon,label:placeName(p)});if(o.error)return placeName(p)+' is outside the rainfall grid.';
@@ -823,7 +848,7 @@ class WeatherDataProvider{
   constructor(mode){this.mode=mode;this.cache=new Map()}
   static detect(){let m='snapshot';try{const q=new URLSearchParams(location.search).get('mode');if(q==='live'||window.OKGW_MODE==='live')m='live'}catch(e){}return new WeatherDataProvider(m)}
   async init(){const [a,b]=await Promise.all([inflate(D.om),inflate(D.rz),loadNational().catch(e=>{window.__NRE=String(e)})]);OM=a;RZ=b;
-    if(this.mode==='live'){try{await liveGrid();LIVE=true}catch(e){window.__LGE=String(e);LIVE=true}}return this}
+    if(this.mode==='live')LIVE=true;return this}
   isHome(lat,lon){return miles(lat,lon,LA,LO)<=25}
   async _json(url,ms=9000){if(this.cache.has(url))return this.cache.get(url);const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);
     try{const r=await fetch(url,{signal:c.signal,headers:url.includes('weather.gov')?{Accept:'application/geo+json'}:{}});if(!r.ok)throw new Error(r.status);const j=await r.json();this.cache.set(url,j);return j}finally{clearTimeout(t)}}
@@ -1171,18 +1196,19 @@ function Spark7({daily}){const W=300,H=56,n=daily.length,mx=Math.max(.25,...dail
 function Spark({daily}){const W=300,H=56,n=daily.length,mx=Math.max(.25,...daily);const bw=W/n;
   return html`<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Daily rain for the last 90 days and next 2 days">${daily.map((v,i)=>v>0.005&&html`<rect key=${i} x=${i*bw} y=${H-12-(v/mx)*(H-16)} width=${Math.max(1,bw-.6)} height=${(v/mx)*(H-16)} fill=${i>=n-2?'#7cc7ff':'#3d8bff'} opacity=${i>=n-2?1:.85}/>`)}
    <line x1=${(n-2)*bw} x2=${(n-2)*bw} y1="0" y2=${H-12} stroke="#fff" stroke-opacity=".5" stroke-dasharray="2 2"/><text x="0" y=${H-2}>${rlDate(RL_TODAY-89)}</text><text x=${W} y=${H-2} text-anchor="end">Dec 7</text><text x=${(n-2)*bw-3} y="9" text-anchor="end">today</text></svg>`}
-const PER=[['h8','8 h'],['h24','24 h'],['h48','48 h'],['d7','7 days'],['d30','30 days'],['f48','Next 48 h']];
+const PER=[['today','Today'],['h24','24 h'],['h48','48 h'],['d7','7 days'],['f24','Next 24 h']];
 const fvr=v=>v==null?"—":fmt(v)+"\"";
 function Rainfall({places,setPlaces,sel,setSel,go}){
   const [q,setQ]=useState(''),[msg,setMsg]=useState(''),[mode,setMode]=useState('compare'),[per,setPer]=useState('h24'),[sug,setSug]=useState([]);
-  const rows=useMemo(()=>places.map(p=>({...p,r:rainFull(p.lat,p.lon)})),[places]);
+  const [lw,setLw]=useState({});useEffect(()=>{let off=false;places.forEach(p=>getWx(p).then(w=>{if(!off&&w&&!w.error)setLw(o=>({...o,[wxKey(p.lat,p.lon)]:w}))}));return ()=>{off=true}},[places.map(p=>p.lat+','+p.lon).join('|')]);
+  const rows=places.map(p=>{const w=lw[wxKey(p.lat,p.lon)],base=rainFull(p.lat,p.lon);return {...p,r:w?{...w.rain,local_days:wxBars(w),covered:true,nearest_grid_mi:w.src==='live'?0:base.nearest_grid_mi}:base}});
   const add=p=>{if(places.some(x=>Math.abs(x.lat-p.lat)<1e-4&&Math.abs(x.lon-p.lon)<1e-4)){setMsg(p.name+' is already on your list.');return}
     const np=[...places,{name:p.name,lat:+(+p.lat).toFixed(4),lon:+(+p.lon).toFixed(4)}];setPlaces(np);setMsg('Added '+p.name+'.');setQ('');setSug([])};
   const submit=e=>{e.preventDefault();const m=q.match(/(-?\d{1,2}\.\d+)\s*[, ]\s*(-?\d{2,3}\.\d+)/);
     if(m){let la=+m[1],lo=+m[2];if(lo>0)lo=-lo;if(la<25||la>50||lo<-125||lo>-65){setMsg('Those coordinates are outside the US.');return}add({name:la.toFixed(4)+'°N, '+Math.abs(lo).toFixed(4)+'°W',lat:la,lon:lo});return}
     const r=placeSearch(q);if(r[0])add(r[0]);else setMsg('No match for "'+q+'". Try "Town, ST", a ZIP code, or coordinates like 34.88, -97.71.')};
   const mx=Math.max(.01,...rows.map(x=>x.r[per]||0));const best=k=>Math.max(...rows.map(x=>x.r[k]??-1));
-  return html`<section class="card rain" id="rain"><h2>My Places <em>any US town or ZIP · as of ${NR_TIME} · saved in this browser</em></h2>
+  return html`<section class="card rain" id="rain"><h2>Compare Places <em>any US town or ZIP · ${LIVE?'live':'saved Dec 5 data'} · saved on this phone</em></h2>
    <form class="radd" onSubmit=${submit}><input value=${q} onInput=${e=>{setQ(e.target.value);setSug(placeSearch(e.target.value))}} placeholder="Add a town or ZIP" aria-label="Add a place"/>
     <button class="tvb main" type="submit">＋ Add</button>
     ${sug.length>0&&q&&html`<div class="sugg">${sug.map(p=>html`<button type="button" key=${p.name} onMouseDown=${()=>add(p)}><span class="tag">${p.sub}</span><span>${p.name}</span></button>`)}</div>`}</form>
@@ -1198,7 +1224,7 @@ function Rainfall({places,setPlaces,sel,setSel,go}){
    :html`<div class="tabs">${PER.map(([k,l])=>html`<button key=${k} class=${'chip'+(per===k?' on':'')} onClick=${()=>setPer(k)}>${l}</button>`)}</div>
      <div class="cbars">${[...rows].sort((a,b)=>(b.r[per]??-1)-(a.r[per]??-1)).map(p=>html`<div class="cbar" key=${p.name}><span class="cn">${p.name}</span><div class="ct"><i style=${{width:((p.r[per]||0)/mx*100)+'%'}}></i></div><b>${fvr(p.r[per])}</b></div>`)}</div>
      <div class="tbl" style=${{marginTop:'12px'}}><table><thead><tr><th>Place</th>${PER.map(([k,l])=>html`<th key=${k} style=${{textAlign:'right'}}>${l}</th>`)}</tr></thead><tbody>${rows.map(p=>html`<tr key=${p.name}><td>${p.name}</td>${PER.map(([k])=>html`<td key=${k} style=${{textAlign:'right',fontWeight:p.r[k]!=null&&p.r[k]===best(k)&&rows.length>1?800:400,color:p.r[k]!=null&&p.r[k]===best(k)&&rows.length>1?'#7cc7ff':''}}>${fvr(p.r[k])}</td>`)}</tr>`)}</tbody></table></div>`}
-   <p class="note">Rolling totals: Open-Meteo hourly model precipitation on a 0.5° US grid (0.2° over Oklahoma), blended from the 4 nearest grid points, through ${NR_TIME}. Daily bars run local midnight to midnight for each place; solid = observed, outlined hatched = forecast (rest of today and the next 2 days). 30- and 90-day history: daily model data at 50 Oklahoma points. Model estimates, not gauge readings.</p>
+   <p class="note">${LIVE?'Same live Open-Meteo hourly data as the rest of the app. ':'Saved Dec 5 nationwide rain grid. '}Today = local midnight to now. Model estimates, not gauge readings.</p>
   </section>`}
 
 
@@ -1242,7 +1268,7 @@ function RemoteMap({zone,win,setWin,prod='off',fm=15,desk=null,ov={},r:rIn,tv=nu
   return html`<div><div class="mapwrap" ref=${wrap}><canvas ref=${ref} style=${{height:H+'px'}}></canvas>
     <div class="badge">${live?(prod!=='off'&&prod!=='mrms'?RPROD.find(x=>x[0]===prod)[1]:'Live MRMS radar+gauge rain'):'Rain field · '+NR_TIME}</div><div class="badge r"><b>20 mi</b> ring · ${zone.name}</div>
     <div class="legend">${win==='f48'?'Forecast rain':'Rain'} ${[['0.1'],['0.5'],['1'],['2'],['3+']].map(([t],i)=>html`<span key=${t}><i style=${{display:'inline-block',width:'12px',height:'8px',margin:'0 3px 0 8px',background:'rgb('+rainCol([.1,.5,1,2,3.2][i]).slice(0,3).join(',')+')'}}></i>${t}"</span>`)}</div></div>
-   <div class="layers">${RWIN.map(([k,l])=>html`<button key=${k} class=${'chip'+(win===k?' on':'')} onClick=${()=>setWin(k)}>${l} ${r[k]!=null?fmt(r[k])+'"':''}</button>`)}</div>
+   <div class="layers">${RWIN.map(([k,l])=>html`<button key=${k} class=${'chip'+(win===k?' on':'')} onClick=${()=>setWin(k)}>${l}</button>`)}</div>
    ${!live&&html`<p class="note">Remote zone in snapshot mode: the rain field is interpolated from the 0.5° US grid (point ${r.nearest_grid_mi} mi from ${zone.name}). Satellite imagery, live radar loop and storm cells for this zone load in live mode.</p>`}</div>`}
 function RemotePanel({zone,zd,r:rIn}){const r=rIn||rainFull(zone.lat,zone.lon),hr=zd.hourly,om=hr&&hr.om;
   const hours=om?(()=>{const off=om.utc_offset_seconds,t0=Date.parse(om.hourly.time[0]+'Z')-off*1000,idx=Math.floor((Date.now()-t0)/36e5);return Array.from({length:24},(_,k)=>idx+k).map(i=>({t:om.hourly.time[i].slice(11,16),temp:om.hourly.temperature_2m[i],pop:om.hourly.precipitation_probability[i],rain:om.hourly.precipitation[i]}))})():null;
@@ -1256,50 +1282,197 @@ function RemotePanel({zone,zd,r:rIn}){const r=rIn||rainFull(zone.lat,zone.lon),h
      ${hours?html`<div class="tbl"><table><thead><tr><th>Local</th><th>Temp</th><th>Rain chance</th><th>Rain</th></tr></thead><tbody>${hours.filter((_,i)=>i%2===0).map(x=>html`<tr key=${x.t}><td>${x.t}</td><td>${Math.round(x.temp)}°</td><td>${x.pop??'—'}%</td><td>${fmt(x.rain)}"</td></tr>`)}</tbody></table></div>`
        :html`<p class="note">${hr?hr.reason:'Loading…'}</p><p class="note">Rain outlook from the snapshot: about <b>${fmt(r.f24||0)}"</b> in the next 24 h and <b>${fmt(r.f48||0)}"</b> in the next 48 h.</p>`}</section></div>`}
 function useZoneData(zone){const [zd,setZd]=useState({});useEffect(()=>{if(!zone||!WDP){setZd({});return}let off=false;setZd({});
-  Promise.all([WDP.alerts(zone.lat,zone.lon),WDP.hourly(zone.lat,zone.lon),WDP.assets(zone.lat,zone.lon)]).then(([alerts,hourly,assets])=>{if(!off){window.__zpoly=alerts&&alerts.polygons||null;setZd({alerts,hourly,assets})}});return ()=>{off=true}},[zone&&zone.lat,zone&&zone.lon]);return zd}
+  Promise.all([WDP.alerts(zone.lat,zone.lon),null,GRIDON?WDP.assets(zone.lat,zone.lon):null]).then(([alerts,hourly,assets])=>{if(!off){window.__zpoly=alerts&&alerts.polygons||null;setZd({alerts,hourly,assets})}});return ()=>{off=true}},[zone&&zone.lat,zone&&zone.lon]);return zd}
 
 
-function useRain(lat,lon,label){const [lr,setLr]=useState(null);useEffect(()=>{setLr(null);if(!LIVE||!WDP)return;let off=false;WDP.rainfall(lat,lon,label).then(o=>{if(!off&&o&&o.source&&/live/.test(o.source))setLr(o)});return ()=>{off=true}},[lat,lon,LIVE]);
-  if(!lr)return rainFull(lat,lon);return {h8:lr.past_8h_in,h24:lr.past_24h_in,h48:lr.past_48h_in,d7:lr.past_7d_in,d10:lr.past_10d_in,f24:lr.next_24h_in,f48:lr.next_48h_in,local_days:lr.local_days,nearest_grid_mi:0,as_of:lr.as_of,live:true}}
+function useRain(lat,lon,label){const [lr,setLr]=useState(null);useEffect(()=>{setLr(null);if(!LIVE||!WDP||lat==null)return;let off=false;WDP.rainfall(lat,lon,label).then(o=>{if(!off&&o&&o.source&&/live/.test(o.source))setLr(o)});return ()=>{off=true}},[lat,lon,LIVE]);
+  if(lat==null)return null;if(!lr)return rainFull(lat,lon);return {h8:lr.past_8h_in,h24:lr.past_24h_in,h48:lr.past_48h_in,d7:lr.past_7d_in,d10:lr.past_10d_in,f24:lr.next_24h_in,f48:lr.next_48h_in,local_days:lr.local_days,nearest_grid_mi:0,as_of:lr.as_of,live:true}}
 function useMrms(lat,lon){const [m,setM]=useState(null);useEffect(()=>{setM(null);if(!LIVE)return;let off=false;Promise.all(MRW.map(([w])=>WDP._jsonFresh(LX.mrms(lat,lon,w),12000,300000).then(j=>{const v=parseFloat(j.value);return isNaN(v)?null:+(v/25.4).toFixed(2)}).catch(()=>null))).then(v=>{if(!off)setM(Object.fromEntries(MRW.map(([w],i)=>[w,v[i]])))});return ()=>{off=true}},[lat,lon,LIVE]);return m}
-/* ---------- My Rain Gauge (device location; manual fallback) ---------- */
+/* =====================================================================
+   ONE WEATHER SOURCE PER PLACE (Dec 6 fix: rain totals must agree everywhere)
+   getWx(place) returns one object. The top card, 7-day, hourly strip, drone wind
+   planner, rain gauge, My Places and every typed or spoken answer read from it.
+   live:     one Open-Meteo request per place (current + hourly + sunrise/sunset).
+             All rain totals are sums of that request's hourly rain.
+   snapshot: the Dec 5 embedded data. Rain totals from the nationwide rain grid,
+             temperature/wind from the Bradley hourly model grid.
+   ===================================================================== */
+const WXURL=(la,lo)=>`https://api.open-meteo.com/v1/forecast?latitude=${la}&longitude=${lo}&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m,wind_gusts_10m,wind_direction_10m&hourly=temperature_2m,apparent_temperature,relative_humidity_2m,dew_point_2m,precipitation,precipitation_probability,weather_code,wind_speed_10m,wind_gusts_10m,wind_direction_10m&daily=sunrise,sunset&past_days=7&forecast_days=8&timezone=auto&temperature_unit=fahrenheit&wind_speed_unit=mph&precipitation_unit=inch`;
+const WXC=new Map(),WXTTL=10*60e3,WXP=new Map();
+const HR=36e5,DAYMS=864e5;
+const wxKey=(la,lo)=>(+la).toFixed(3)+','+(+lo).toFixed(3);
+const DNAME=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],DLONG=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const hm12=tl=>{const d=new Date(tl),H=d.getUTCHours(),M=d.getUTCMinutes();return ((H%12)||12)+(M?':'+String(M).padStart(2,'0'):'')+(H<12?' AM':' PM')};
+const hShort=tl=>{const H=new Date(tl).getUTCHours();return ((H%12)||12)+(H<12?'a':'p')};
+/* WMO weather code -> [icon key, words] */
+function wmo(c,night){if(c==null)return null;if(c>=95)return ['storm','Thunderstorms'];if(c>=85)return ['cloud','Snow Showers'];if(c>=80)return ['rain',c===82?'Heavy Showers':'Showers'];
+  if(c>=71)return ['cloud','Snow'];if(c>=66)return ['rain','Freezing Rain'];if(c>=61)return ['rain',c===65?'Heavy Rain':'Rain'];if(c>=51)return ['rain','Drizzle'];if(c>=45)return ['cloud','Fog'];
+  if(c===3)return ['cloud','Cloudy'];if(c===2)return [night?'pcmoon':'pcsun','Partly Cloudy'];if(c===1)return [night?'pcmoon':'pcsun','Mostly '+(night?'Clear':'Sunny')];return [night?'moon':'sun',night?'Clear':'Sunny']}
+const isNightL=(tl,sun)=>{const d0=Math.floor(tl/DAYMS)*DAYMS,s=sun&&sun[d0];const r=s?s[0]:d0+7*HR,e=s?s[1]:d0+17.5*HR;return tl<r||tl>=e};
+function wxFromOM(o,place){const h=o.hourly,off=o.utc_offset_seconds||0,nowL=Date.now()+off*1000;
+  const H=h.time.map((t,i)=>({tl:Date.parse(t+'Z'),temp:h.temperature_2m[i],feels:h.apparent_temperature[i],rh:h.relative_humidity_2m[i],dew:h.dew_point_2m[i],rain:h.precipitation[i]||0,pop:h.precipitation_probability[i]??0,code:h.weather_code[i],ws:h.wind_speed_10m[i],wg:h.wind_gusts_10m[i],wd:h.wind_direction_10m[i]}));
+  const sun={};(o.daily&&o.daily.time||[]).forEach((d,i)=>{sun[Date.parse(d+'T00:00Z')]=[Date.parse(o.daily.sunrise[i]+'Z'),Date.parse(o.daily.sunset[i]+'Z')]});
+  const c=o.current||{};const cur={temp:c.temperature_2m,feels:c.apparent_temperature,rh:c.relative_humidity_2m,code:c.weather_code,ws:c.wind_speed_10m,wg:c.wind_gusts_10m,wd:c.wind_direction_10m};
+  return finishWx({name:place.name,lat:+place.lat,lon:+place.lon,src:'live',srcLabel:'Live · Open-Meteo',asOf:Date.now(),nowL,tz:o.timezone,H,sun,cur})}
+/* every rain number comes out of here */
+function finishWx(W){const H=W.H,nowL=W.nowL;let pi=-1;for(let i=0;i<H.length;i++)if(H[i].tl<=nowL)pi=i;W.pi=pi;W.ni=Math.min(H.length-1,pi+1);
+  const day0=Math.floor(nowL/DAYMS)*DAYMS;W.day0=day0;
+  if(!W.rainOverride){const sum=(a,b)=>{let t=0;for(let i=Math.max(0,a);i<=Math.min(H.length-1,b);i++)t+=H[i].rain||0;return t};
+    const inDay=(i,d)=>H[i].tl>d&&H[i].tl<=d+DAYMS;let today=0,rest=0;for(let i=0;i<H.length;i++)if(inDay(i,day0)){if(i<=pi)today+=H[i].rain;else rest+=H[i].rain}
+    const hasPast=n=>pi-n+1>=0;
+    W.rain={today,rest,h8:sum(pi-7,pi),h24:sum(pi-23,pi),h48:hasPast(48)?sum(pi-47,pi):null,d7:hasPast(168)?sum(pi-167,pi):sum(0,pi),f24:sum(pi+1,pi+24),f48:sum(pi+1,pi+48),since:day0}}
+  else W.rain=W.rainOverride;
+  if(!W.cur||W.cur.temp==null){const s=H[Math.max(0,pi)]||H[0];W.cur={temp:s.temp,feels:s.feels,rh:s.rh,code:s.code,ws:s.ws,wg:s.wg,wd:s.wd,cond:s.cond}}
+  const night=isNightL(nowL,W.sun);W.cur.icon=W.cur.cond||wmo(W.cur.code,night)||['cloud','—'];
+  /* days: local midnight to midnight, hi/lo and wind from the same hourly rows */
+  const days=[];for(let d=0;d<8;d++){const s=day0+d*DAYMS,rows=H.filter(x=>x.tl>s&&x.tl<=s+DAYMS);if(rows.length<6)continue;const fut=rows.filter(x=>x.tl>nowL);
+    const dayRows=rows.filter(x=>{const hh=(x.tl-s)/HR;return hh>=7&&hh<=21});const pickFrom=d===0&&fut.length?fut:dayRows.length?dayRows:rows;
+    const worst=pickFrom.reduce((a,x)=>(x.code!=null?(x.code>(a.code??-1)?x:a):((x.cond&&(x.thu||0)>(a.thu||0))||((x.rain||0)>(a.rain||0))?x:a)),pickFrom[0]);
+    const ic=worst.cond||wmo(worst.code,false)||['cloud','—'];
+    const rv=W.dayRain?W.dayRain(s,d):{rain:rows.reduce((a,x)=>a+(x.rain||0),0),kind:d===0?'today':'forecast'};
+    days.push({s,name:d===0?'Today':DNAME[new Date(s).getUTCDay()],long:d===0?'Today':DLONG[new Date(s).getUTCDay()],hi:Math.round(Math.max(...rows.map(x=>x.temp))),lo:Math.round(Math.min(...rows.map(x=>x.temp))),
+      pop:Math.round(Math.max(...(d===0&&fut.length?fut:rows).map(x=>x.pop||0))),ws:Math.round(Math.max(...rows.map(x=>x.ws))),wg:Math.round(Math.max(...rows.map(x=>x.wg))),icon:ic,rain:rv.rain,rainKind:rv.kind,partial:rows.length<20})}
+  W.days=days;return W}
+/* snapshot (Claude artifact / offline): Dec 5 embedded data */
+function wxSnapshot(place){const lat=+place.lat,lon=+place.lon,home=WDP&&WDP.isHome(lat,lon)&&inFine(lat,lon);const off=-6*HR,nowL=T0+NOW*HR+off;
+  const r=rainFull(lat,lon);if(r.covered===false&&!home)return {name:place.name,lat,lon,src:'none',error:'outside the US rain grid'};
+  const ld=r.local_days||[];const tIdx=ld.findIndex(d=>d.kind==='today');
+  const rain={today:tIdx>=0?ld[tIdx].in:null,rest:tIdx>=0?ld[tIdx].fcst_in||0:null,h8:r.h8,h24:r.h24,h48:r.h48,d7:r.d7,f24:r.f24,f48:r.f48,since:Math.floor(nowL/DAYMS)*DAYMS,d30:r.d30};
+  let H=[];if(home){const S=pointSeries(lat,lon);H=S.map((s,i)=>{const tl=T0+i*HR+off;return {tl,temp:s.temp,feels:s.temp,rh:s.rh,rain:s.rain,pop:s.pop,ws:s.ws,wg:s.wg,wd:s.dir,thu:s.thu,dew:(()=>{const c=(s.temp-32)/1.8,g=Math.log(Math.max(1,s.rh)/100)+17.62*c/(243.12+c);return 243.12*g/(17.62-g)*1.8+32})(),cond:condOf(s,i-NOW)}})}
+  const W={name:place.name,lat,lon,src:'snapshot',srcLabel:'Saved data · Dec 5, 2026',asOf:Date.UTC(2026,11,6,2),nowL,H,sun:null,rainOverride:rain,noHourly:!home,
+    dayRain:(s,d)=>{const x=tIdx>=0?ld[tIdx+d]:null;return x?{rain:d===0?(x.in||0)+(x.fcst_in||0):x.in||0,kind:d===0?'today':'forecast'}:{rain:null,kind:'forecast'}}};
+  if(!home){W.days=[];W.rain=rain;W.pi=-1;W.cur=null;return W}
+  return finishWx(W)}
+async function getWx(place,force){const k=wxKey(place.lat,place.lon);
+  if(!LIVE)return wxSnapshot(place);
+  const c=WXC.get(k);if(c&&!force&&Date.now()-c.t<WXTTL)return {...c.W,name:place.name};
+  if(WXP.has(k))return WXP.get(k);
+  const p=(async()=>{try{const o=await WDP._jsonFresh(WXURL((+place.lat).toFixed(3),(+place.lon).toFixed(3)),12000,0);const W=wxFromOM(o,place);WXC.set(k,{t:Date.now(),W});
+      try{localStorage.setItem('okgw-wx:'+k,JSON.stringify({t:Date.now(),o}))}catch(e){}return W}
+    catch(e){/* offline or rate-limited: last good copy, clearly dated */
+      try{const s=JSON.parse(localStorage.getItem('okgw-wx:'+k)||'null');if(s&&Date.now()-s.t<36*HR){const W=wxFromOM(s.o,place);W.stale=true;W.asOf=s.t;W.srcLabel='Last saved copy · '+new Date(s.t).toLocaleString('en-US',{weekday:'short',hour:'numeric',minute:'2-digit'});return W}}catch(e2){}
+      return {name:place.name,lat:+place.lat,lon:+place.lon,src:'none',error:'Live weather could not be reached ('+(e&&e.message||'network')+'). Pull down to refresh in a minute.'}}
+    finally{WXP.delete(k)}})();
+  WXP.set(k,p);return p}
+function useWx(place,tick){const [W,setW]=useState(null);const k=place?wxKey(place.lat,place.lon):'';
+  useEffect(()=>{if(!place)return;let off=false;setW(w=>w&&wxKey(w.lat,w.lon)===k?w:null);getWx(place,tick>0).then(w=>{if(!off)setW(w)});
+    const id=LIVE?setInterval(()=>getWx(place,true).then(w=>{if(!off)setW(w)}),WXTTL):null;return ()=>{off=true;id&&clearInterval(id)}},[k,LIVE,tick]);
+  return W&&{...W,name:place.name}}
+const asOfTxt=W=>W.src==='live'&&!W.stale?'updated '+new Date(W.asOf).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}):W.srcLabel;
+const in2=v=>v==null?'—':fmt(v)+'"';
+
+/* ---------- drone wind planner ---------- */
+const DKEY='okgw-drone-limit';
+const droneLimit=()=>{try{return +(localStorage.getItem(DKEY)||20)||20}catch(e){return 20}};
+/* go = sustained <= gust limit - 5 and gusts <= limit, no storms, rain chance < 50% */
+function flyRate(x0,g){const s=g-5,x={...x0,ws:Math.round(x0.ws),wg:Math.round(x0.wg)};if((x.code!=null&&x.code>=95)||(x.thu||0)>=40)return 'no';if(x.ws>s+5||x.wg>g+5)return 'no';if((x.pop||0)>=50)return 'wet';if(x.ws>s||x.wg>g)return 'iffy';return 'go'}
+function flyWindows(W,g,dayIdx){const s=W.day0+dayIdx*DAYMS;const rows=W.H.filter(x=>x.tl>=s&&x.tl<s+DAYMS&&x.tl>=W.nowL-HR*0.5);const out=[];let cur=null;
+  rows.forEach(x=>{const ok=flyRate(x,g)==='go'&&!isNightL(x.tl,W.sun);if(ok){if(!cur)cur={a:x.tl,b:x.tl+HR,maxWs:x.ws,maxWg:x.wg};else{cur.b=x.tl+HR;cur.maxWs=Math.max(cur.maxWs,x.ws);cur.maxWg=Math.max(cur.maxWg,x.wg)}}else if(cur){out.push(cur);cur=null}});
+  if(cur)out.push(cur);return {rows,wins:out.sort((a,b)=>(b.b-b.a)-(a.b-a.a))}}
+function windAnswer(W,text){const g=droneLimit();if(!W||W.error||!W.H||!W.H.length)return (W&&W.name||'That place')+': hourly wind is not available here'+(LIVE?' right now.':' in the saved Dec 5 data. Open the live app for current wind.');
+  const s=String(text||'').toLowerCase();const days=/tomorrow/.test(s)&&!/today/.test(s)?[1]:/today/.test(s)&&!/tomorrow/.test(s)?[0]:[0,1];
+  const parts=[],spoken=[];days.forEach(d=>{const {rows,wins}=flyWindows(W,g,d);const day=W.days.find(x=>x.s===W.day0+d*DAYMS);if(!rows.length)return;const lab=d===0?'Today':'Tomorrow ('+(day?day.long:'')+')';
+    const dl=rows.filter(x=>!isNightL(x.tl,W.sun));const list=(dl.length?dl:rows).map(x=>`${hShort(x.tl)} ${Math.round(x.ws)}/${Math.round(x.wg)}`).join(', ');
+    const calm=(dl.length?dl:rows).reduce((a,x)=>x.wg<a.wg?x:a);const gust=rows.reduce((a,x)=>x.wg>a.wg?x:a);
+    const best=wins.length?wins.slice(0,2).sort((a,b)=>a.a-b.a).map(w=>hm12(w.a)+' to '+hm12(w.b)).join(' and '):null;
+    parts.push(`${lab}: ${best?'best flying '+best:'no good flying window in daylight'}; calmest ${hm12(calm.tl)} (${Math.round(calm.ws)} mph, gusts ${Math.round(calm.wg)}); strongest gusts ${Math.round(gust.wg)} mph at ${hm12(gust.tl)}.\nHourly, wind/gust mph: ${list}.`);
+    spoken.push(`${lab}, ${best?'best flying '+best:'no good flying window in daylight'}, strongest gusts ${Math.round(gust.wg)} miles per hour at ${hm12(gust.tl)}`)});
+  const head=`${W.name}: wind for ${days.length>1?'today and tomorrow':days[0]?'tomorrow':'today'}, flying limit gusts under ${g} mph.`;
+  return {text:head+'\n'+parts.join('\n')+`\n${W.src==='live'?'Live Open-Meteo hourly forecast':'Saved Dec 5 data'}; times are local.`,speak:head+' '+spoken.join('. ')+'.'}}
+const WINDHQ=/\b(drone|fly|flying|flyable|hourly|per hour|each hour|by the hour|hour by hour|every hour|best time)\b/i;
+
+/* ---------- components ---------- */
+function NowCard({W,place,onPlace,refresh}){
+  if(!W)return html`<section class="nowcard" id="now"><div class="nc-place">${place.name}</div><p class="nc-src">Loading current weather…</p></section>`;
+  if(W.error)return html`<section class="nowcard" id="now"><div class="nc-place">${place.name}</div><p class="nc-src">${W.error}</p><button class="nc-btn" onClick=${refresh}>Try again</button></section>`;
+  const c=W.cur,d0=W.days[0],r=W.rain;
+  return html`<section class="nowcard" id="now">
+   <div class="nc-top"><button class="nc-place" onClick=${onPlace} aria-label="Change place">📍 ${W.name} <span>change</span></button><span class="nc-src">${asOfTxt(W)}${W.src==='live'?html` · <button class="nc-link" onClick=${refresh}>refresh</button>`:''}</span></div>
+   ${c?html`<div class="nc-main"><div><div class="nc-temp">${Math.round(c.temp)}°</div><div class="nc-cond">${c.icon[1]}</div>
+       <div class="nc-sub">${d0?`H ${d0.hi}° · L ${d0.lo}° · `:''}Feels ${Math.round(c.feels)}°</div></div><${WxIcon} k=${c.icon[0]} size=${92}/></div>`
+     :html`<p class="nc-src">Temperature and wind for this place come with the live app.</p>`}
+   <div class="nc-tiles">
+    ${c&&html`<div class="nc-tile"><span>Wind</span><b>${cardinal(c.wd)} ${Math.round(c.ws)}<small> mph</small></b><em>gusts ${Math.round(c.wg)} mph</em></div>`}
+    <div class="nc-tile"><span>Rain today</span><b>${in2(r.today)}</b><em>since midnight${r.rest>=0.01?' · '+in2(r.rest)+' more expected':''}</em></div>
+    <div class="nc-tile"><span>Last 24 h</span><b>${in2(r.h24)}</b><em>${r.f24!=null?'next 24 h '+in2(r.f24):''}</em></div>
+   </div></section>`}
+function DayList({W}){if(!W||W.error||!W.days||!W.days.length)return null;
+  return html`<section class="card days" id="forecast"><h2>${W.days.length>=7?'7-Day':W.days.length+'-Day'} Forecast <em>${W.src==='live'?'live':'saved Dec 5 data'} · 💧 chance · rain expected · 💨 wind g gust mph</em></h2>
+   ${W.days.map((d,i)=>html`<div class="dl" key=${d.s}><b class="dl-n">${d.name}</b><${WxIcon} k=${d.icon[0]} size=${30}/>
+     <span class="dl-c">${d.icon[1]}<small>💧 ${d.pop}%${i===0?(W.rain.today!=null?' · '+fmt(W.rain.today)+'" so far':''):(d.rain!=null&&d.rain>=0.005?' · '+fmt(d.rain)+'"':'')} · 💨 ${d.ws} g${d.wg}</small></span>
+     <span class="dl-t"><b>${d.hi}°</b> ${d.lo}°</span></div>`)}
+   ${W.days.length<7&&html`<p class="note">The saved Dec 5 data covers ${W.days.length} days. The live app shows 7 days.</p>`}</section>`}
+function HourStrip({W}){if(!W||W.error||!W.H||!W.H.length)return null;const rows=W.H.filter(x=>x.tl>W.nowL-HR).slice(0,24);
+  return html`<section class="card hourly"><h2>Hourly <em>next 24 h · wind/gust mph</em></h2><div class="hstrip">${rows.map((x,i)=>{const ic=x.cond||wmo(x.code,isNightL(x.tl,W.sun))||['cloud',''];
+    return html`<div key=${x.tl} class="hcell"><span class="ht">${i===0?'Now':hShort(x.tl)}</span><${WxIcon} k=${ic[0]} size=${28}/><b>${Math.round(x.temp)}°</b><span class="hp">💧${Math.round(x.pop||0)}%</span><span class="hw">${Math.round(x.ws)}/${Math.round(x.wg)}</span></div>`})}</div></section>`}
+function DronePlanner({W}){const [g,setG]=useState(droneLimit),[day,setDay]=useState(0);
+  if(!W||W.error||!W.H||!W.H.length)return null;
+  const setLim=v=>{setG(v);try{localStorage.setItem(DKEY,String(v))}catch(e){}};
+  const {rows,wins}=flyWindows(W,g,day);const mx=Math.max(g+10,...rows.map(x=>x.wg));
+  return html`<section class="card drone" id="drone"><h2>Drone Wind <em>${W.name} · ${W.src==='live'?'live hourly':'saved Dec 5 data'}</em></h2>
+   <div class="tabs">${[0,1].map(d=>html`<button key=${d} class=${'chip'+(day===d?' on':'')} onClick=${()=>setDay(d)}>${d===0?'Today':'Tomorrow'}</button>`)}
+     <span class="dlim">Gust limit ${[15,20,25,30].map(v=>html`<button key=${v} class=${'chip'+(g===v?' on':'')} onClick=${()=>setLim(v)}>${v}</button>`)}</span></div>
+   <p class="dbest">${wins.length?html`Best times to fly: <b>${wins.slice(0,3).sort((a,b)=>a.a-b.a).map(w=>hm12(w.a)+'–'+hm12(w.b)).join(', ')}</b>`:html`<b>No good daylight window</b> ${day===0?'left today':'tomorrow'} at gusts under ${g} mph.`}</p>
+   ${rows.length?html`<div class="wbars">${rows.map(x=>{const r=flyRate(x,g),n=isNightL(x.tl,W.sun);return html`<div key=${x.tl} class=${'wb r-'+r+(n?' night':'')} title=${hm12(x.tl)}>
+      <b>${Math.round(x.wg)}</b><i class="wg" style=${{height:(x.wg/mx*100)+'%'}}><i class="ws" style=${{height:(x.ws/Math.max(1,x.wg)*100)+'%'}}></i></i><span>${hShort(x.tl)}</span><small>${Math.round(x.ws)}</small></div>`})}</div>`
+     :html`<p class="note">No more hours left today. Tap Tomorrow.</p>`}
+   <div class="wleg"><span><i class="l-go"></i>Good</span><span><i class="l-iffy"></i>Marginal</span><span><i class="l-no"></i>Too windy / storms</span><span><i class="l-wet"></i>Rain likely</span><span><i class="l-nt"></i>Dark</span></div>
+   <p class="note">Bar top = gust mph, darker inner bar = steady wind, number under the hour = steady mph. Good = steady wind at or under ${g-5} mph and gusts at or under ${g} mph, no storms, rain chance under 50%. Winds are at 33 ft; at 400 ft they are usually stronger. Check FAA airspace (B4UFLY) before you fly.</p></section>`}
+/* voice text helpers: iOS repeats earlier words in each partial result, so keep the longer one instead of gluing them together */
+const normT=t=>String(t||'').toLowerCase().replace(/[^a-z0-9 ]/g,'').replace(/\s+/g,' ').trim();
+function mergeT(a,b){a=String(a||'').trim();b=String(b||'').trim();if(!a)return b;if(!b)return a;const na=normT(a),nb=normT(b);if(nb.startsWith(na))return b;if(na.startsWith(nb)||na.endsWith(nb))return a;return a+' '+b}
+function cleanSpoken(v){return String(v).replace(/\bO\.? ?K\.?\b/g,'OK').replace(/\bmiles per hour\b/gi,'mph').replace(/\s+/g,' ').trim()}
+/* ---------- my place (device location or typed), shared by the whole screen ---------- */
 const GKEY='okgw-my-gauge-v1';
-function RainGauge(){
-  const [loc,setLoc]=useState(()=>{try{return JSON.parse(localStorage.getItem(GKEY)||'null')}catch(e){return null}});
-  const [msg,setMsg]=useState(''),[q,setQ]=useState(''),[win,setWin]=useState('h24'),[edit,setEdit]=useState(false);
+function nearName(la,lo){const p=(GAZ||[]).reduce((b,p)=>{const d=miles(la,lo,p.lat,p.lon);return d<b.d?{p,d}:b},{p:null,d:1e9});return p.p&&p.d<15?placeName(p.p):la.toFixed(3)+', '+lo.toFixed(3)}
+function useMyPlace(ready){
+  const [loc,setLoc]=useState(()=>{try{return JSON.parse(localStorage.getItem(GKEY)||'null')}catch(e){return null}});const [msg,setMsg]=useState('');
   const save=l=>{setLoc(l);try{localStorage.setItem(GKEY,JSON.stringify(l))}catch(e){}};
-  const near=(la,lo)=>{const p=(GAZ||[]).reduce((b,p)=>{const d=miles(la,lo,p.lat,p.lon);return d<b.d?{p,d}:b},{p:null,d:1e9});return p.p&&p.d<15?placeName(p.p):la.toFixed(3)+', '+lo.toFixed(3)};
-  const locate=()=>{if(!navigator.geolocation){setMsg('This browser has no location service. Type your town or ZIP below.');setEdit(true);return}
-    setMsg('Finding your location…');let done=false;const to=setTimeout(()=>{if(!done){setMsg('Location did not answer (this page may not be allowed to ask). Type your town or ZIP below.');setEdit(true)}},9000);
-    try{navigator.geolocation.getCurrentPosition(p=>{done=true;clearTimeout(to);const la=p.coords.latitude,lo=p.coords.longitude;save({name:near(la,lo),lat:la,lon:lo,src:'device'});setMsg('')},
-      e=>{done=true;clearTimeout(to);setMsg((e.code===1?'Location permission is blocked in this view':'Location unavailable')+'. Type your town or ZIP below and it will be remembered.');setEdit(true)},{enableHighAccuracy:false,timeout:8000,maximumAge:6e5})}
-    catch(e){done=true;clearTimeout(to);setMsg('Location is blocked in this view. Type your town or ZIP below.');setEdit(true)}};
-  useEffect(()=>{if(!loc)locate()},[]);
-  const setByText=e=>{e.preventDefault();const m=q.match(/(-?\d{1,2}\.\d+)\s*[, ]\s*(-?\d{2,3}\.\d+)/);if(m){let la=+m[1],lo=+m[2];if(lo>0)lo=-lo;save({name:near(la,lo),lat:la,lon:lo,src:'manual'});setEdit(false);setMsg('');return}
-    const p=findPlaces(q)[0];if(p){save({name:placeName(p),lat:p.lat,lon:p.lon,src:'manual'});setEdit(false);setMsg('');setQ('')}else setMsg('No match for "'+q+'". Try "Town, ST" or a ZIP code.')};
-  const L=loc||{name:'Bradley, OK',lat:LA,lon:LO,src:'default'};const r=useRain(L.lat,L.lon,L.name),mr=useMrms(L.lat,L.lon);const v=r[win]||0;
-  const cap=v<=1?1:v<=2?2:v<=4?4:Math.ceil(v),fill=Math.min(1,v/cap);const tubeH=170,ty=18;
-  const W=[['h8','8 h'],['h24','24 h'],['h48','48 h'],['d7','7 days'],['f48','Next 48 h']];
-  return html`<section class="card gauge" id="gauge"><h2>My Rain Gauge <em>${L.src==='device'?'your location':L.src==='manual'?'your saved place':'Bradley until your location is set'} · as of ${r.as_of||NR_TIME}</em></h2>
+  const locate=()=>{if(!navigator.geolocation){setMsg('This browser has no location service. Type your town or ZIP.');return}
+    setMsg('Finding your location…');let done=false;const to=setTimeout(()=>{if(!done)setMsg('Location did not answer. Type your town or ZIP instead.')},9000);
+    try{navigator.geolocation.getCurrentPosition(p=>{done=true;clearTimeout(to);const la=p.coords.latitude,lo=p.coords.longitude;save({name:nearName(la,lo),lat:+la.toFixed(4),lon:+lo.toFixed(4),src:'device'});setMsg('')},
+      e=>{done=true;clearTimeout(to);setMsg((e.code===1?'Location permission is off':'Location unavailable')+'. Type your town or ZIP instead.')},{enableHighAccuracy:false,timeout:8000,maximumAge:6e5})}
+    catch(e){done=true;clearTimeout(to);setMsg('Location is blocked here. Type your town or ZIP instead.')}};
+  const setText=q=>{const m=String(q).match(/(-?\d{1,2}\.\d+)\s*[, ]\s*(-?\d{2,3}\.\d+)/);if(m){let la=+m[1],lo=+m[2];if(lo>0)lo=-lo;save({name:nearName(la,lo),lat:la,lon:lo,src:'manual'});setMsg('');return true}
+    const p=findPlaces(q)[0];if(p){save({name:placeName(p),lat:p.lat,lon:p.lon,src:'manual'});setMsg('');return true}setMsg('No match for "'+q+'". Try "Town, ST" or a ZIP code.');return false};
+  useEffect(()=>{if(ready&&!loc&&LIVE)locate()},[ready]);
+  return {place:loc||{name:'Bradley, OK',lat:LA,lon:LO,src:'default'},locate,setText,msg,setMsg}}
+function PlacePicker({mp,onDone}){const [q,setQ]=useState('');
+  return html`<div class="card picker"><h2>Your place <em>used for everything on this screen</em></h2>
+   <div class="gbtns"><button class="tvb main" onClick=${()=>{mp.locate();onDone()}}>📍 Use my location</button></div>
+   <form class="radd" onSubmit=${e=>{e.preventDefault();if(mp.setText(q))onDone()}}><input value=${q} onInput=${e=>setQ(e.target.value)} placeholder="Town, ZIP, or 34.88, -97.71" aria-label="Set your place"/><button class="tvb main" type="submit">Set</button></form>
+   ${mp.msg&&html`<p class="note" role="status">${mp.msg}</p>`}</div>`}
+/* daily rain bars: 6 past days, today, 2 forecast days, from the same W */
+function wxBars(W){if(W.src==='snapshot'){const r=rainFull(W.lat,W.lon);return r.local_days||null}
+  const out=[];for(let d=-6;d<=2;d++){const s=W.day0+d*DAYMS,rows=W.H.filter(x=>x.tl>s&&x.tl<=s+DAYMS);if(!rows.length)continue;
+    const past=rows.filter(x=>x.tl<=W.nowL).reduce((a,x)=>a+x.rain,0),fut=rows.filter(x=>x.tl>W.nowL).reduce((a,x)=>a+x.rain,0);
+    const lab=new Date(s).toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'UTC'});
+    out.push(d<0?{label:lab,in:past,kind:'observed'}:d===0?{label:lab,in:past,fcst_in:fut,kind:'today'}:{label:lab,in:fut,kind:'forecast'})}return out}
+function RainGauge({W}){const [win,setWin]=useState('today');
+  if(!W||W.error)return null;const r=W.rain;
+  const WIN=[['today','Today'],['h24','24 h'],['h48','48 h'],['d7','7 days'],['f24','Next 24 h']];
+  const v=r[win]||0;const cap=v<=1?1:v<=2?2:v<=4?4:Math.ceil(v),fill=Math.min(1,v/cap);const tubeH=170,ty=18;const bars=wxBars(W);
+  const lab=win==='today'?'since midnight today':win==='f24'?'expected in the next 24 hours':'in the last '+WIN.find(x=>x[0]===win)[1];
+  return html`<section class="card gauge" id="gauge"><h2>Rain Gauge <em>${W.name} · ${asOfTxt(W)}</em></h2>
    <div class="gwrap">
-    <svg viewBox="0 0 120 220" class="gsvg" role="img" aria-label=${'Rain gauge: '+fmt(v)+' inches, '+(W.find(x=>x[0]===win)[1])}>
+    <svg viewBox="0 0 120 220" class="gsvg" role="img" aria-label=${'Rain gauge: '+fmt(v)+' inches '+lab}>
      <defs><linearGradient id="gw" x1="0" x2="1"><stop offset="0" stop-color="#1d5fd1"/><stop offset=".5" stop-color="#5fb4ff"/><stop offset="1" stop-color="#1d5fd1"/></linearGradient>
       <linearGradient id="gg" x1="0" x2="1"><stop offset="0" stop-color="rgba(255,255,255,.18)"/><stop offset=".35" stop-color="rgba(255,255,255,.04)"/><stop offset="1" stop-color="rgba(255,255,255,.14)"/></linearGradient></defs>
      <path d="M30 8 h60 l-12 10 h-36z" fill="rgba(169,177,187,.35)" stroke="#a7afba" stroke-width="1"/>
      <rect x="42" y=${ty} width="36" height=${tubeH} rx="6" fill="rgba(10,20,40,.45)" stroke="#a7afba" stroke-width="1.4"/>
-     <rect x="43.5" y=${ty+tubeH-tubeH*fill} width="33" height=${tubeH*fill} rx="4" fill=${win==='f48'?'url(#hatch)':'url(#gw)'} stroke=${win==='f48'?'#7cc7ff':'none'} opacity=".95"><animate attributeName="height" from="0" to=${tubeH*fill} dur=".7s"/><animate attributeName="y" from=${ty+tubeH} to=${ty+tubeH-tubeH*fill} dur=".7s"/></rect>
+     <rect x="43.5" y=${ty+tubeH-tubeH*fill} width="33" height=${tubeH*fill} rx="4" fill=${win==='f24'?'url(#hatch)':'url(#gw)'} stroke=${win==='f24'?'#7cc7ff':'none'} opacity=".95"/>
      <rect x="42" y=${ty} width="36" height=${tubeH} rx="6" fill="url(#gg)"/>
      ${[0,.25,.5,.75,1].map(t=>html`<g key=${t}><line x1="78" x2=${t%0.5===0?90:85} y1=${ty+tubeH-tubeH*t} y2=${ty+tubeH-tubeH*t} stroke="#a7afba" stroke-width="1"/><text x="93" y=${ty+tubeH-tubeH*t+3.5} class="gtick">${fmt(cap*t,cap<2?2:1)}</text></g>`)}
      <rect x="36" y=${ty+tubeH} width="48" height="10" rx="3" fill="rgba(169,177,187,.35)" stroke="#a7afba"/>
     </svg>
-    <div class="gside"><div class="gplace">${L.name}</div><div class="gbig">${fmt(v)}<small> in</small></div><div class="gwin">${win==='f48'?'forecast, next 48 hours':'fallen in the last '+W.find(x=>x[0]===win)[1]}</div>
-     <div class="layers">${W.map(([k,l])=>html`<button key=${k} class=${'chip'+(win===k?' on':'')} onClick=${()=>setWin(k)}>${l} ${fmt(r[k]||0)}"</button>`)}</div>
-     ${r.local_days&&html`<${SparkLocal} days=${r.local_days}/>`}
-     <div class="gbtns"><button class="tvb" onClick=${locate}>📍 Use my location</button><button class="tvb" onClick=${()=>setEdit(e=>!e)}>✎ Set place</button><button class="tvb" onClick=${()=>window.__show&&window.__show(L)}>Show on map</button></div>
-     ${edit&&html`<form class="radd" onSubmit=${setByText}><input value=${q} onInput=${e=>setQ(e.target.value)} placeholder="Your town, ZIP, or 34.88, -97.71" aria-label="Set gauge location"/><button class="tvb main" type="submit">Set</button></form>`}
-     ${msg&&html`<p class="note" role="status">${msg}</p>`}
-     ${mr&&html`<div class="mrms small"><span class="lrl">Radar-measured (MRMS)</span>${MRW.filter(x=>['01H','03H','24H','48H','72H'].includes(x[0])).map(([w,l])=>html`<div key=${w}><span>${l}</span><b>${mr[w]==null?'—':fmt(mr[w])+'"'}</b></div>`)}</div>`}
-     <p class="note">${r.live?'Model totals from live Open-Meteo hourly data'+(mr?'; MRMS blends radar with rain gauges and is the better read on what already fell':''):'Model estimate from the nearest grid points ('+r.nearest_grid_mi+' mi)'}, not a physical gauge.</p></div></div></section>`}
+    <div class="gside"><div class="gbig">${fmt(v)}<small> in</small></div><div class="gwin">${lab}</div>
+     <div class="layers">${WIN.map(([k,l])=>html`<button key=${k} class=${'chip'+(win===k?' on':'')} onClick=${()=>setWin(k)}>${l} ${r[k]==null?'—':fmt(r[k])+'"'}</button>`)}</div>
+     ${bars&&html`<${SparkLocal} days=${bars}/>`}
+     <p class="note">${W.src==='live'?'Every rain number in this app comes from the same live Open-Meteo hourly data for '+W.name+' (radar- and gauge-adjusted model estimate, not a physical gauge). "Today" runs from local midnight.':'Saved Dec 5 data: every rain number comes from the same nationwide rain grid (model estimate, not a physical gauge).'}</p></div></div></section>`}
+function quickAnswer(W){if(!W||W.error)return (W&&W.name||'This place')+': '+(W&&W.error||'no data.');const r=W.rain,c=W.cur,d1=W.days&&W.days[1];
+  return `${W.name}: ${c?Math.round(c.temp)+'°F, '+c.icon[1].toLowerCase()+', wind '+cardinal(c.wd)+' '+Math.round(c.ws)+' mph gusting '+Math.round(c.wg)+'. ':''}Rain today ${in2(r.today)} since midnight, last 24 hours ${in2(r.h24)}, next 24 hours ${in2(r.f24)} expected.${d1?` ${d1.long}: high ${d1.hi}°, low ${d1.lo}°, rain chance ${d1.pop}%, gusts to ${d1.wg} mph.`:''} ${W.src==='live'?'Live data.':'Saved Dec 5 data.'}`}
+/* W -> Open-Meteo-shaped hourly object for fcAnswer, so spoken forecasts read the same numbers as the screen */
+function wxAsOM(W){return {src:W.src,noAmt:W.src!=='live',utc_offset_seconds:0,nowL:W.nowL,hourly:{time:W.H.map(x=>new Date(x.tl).toISOString().slice(0,16)),temperature_2m:W.H.map(x=>x.temp),relative_humidity_2m:W.H.map(x=>x.rh),dew_point_2m:W.H.map(x=>x.dew??x.temp),precipitation:W.H.map(x=>x.rain),precipitation_probability:W.H.map(x=>x.pop),wind_speed_10m:W.H.map(x=>x.ws),wind_gusts_10m:W.H.map(x=>x.wg),wind_direction_10m:W.H.map(x=>x.wd)}}}
 
 /* ---------- App ---------- */
 const HOMEZ={name:'Bradley, OK',lat:LA,lon:LO};
@@ -1309,16 +1482,19 @@ function App(){
   const [sel,setSel]=useState(INDEX.find(i=>i.key==='town:Bradley'));
   const [q,setQ]=useState(''),[open,setOpen]=useState(false),[hi,setHi]=useState(0);
   const [places,setPlacesRaw]=useState(loadPlaces);const setPlaces=p=>{setPlacesRaw(p);savePlaces(p)};
-  const [alab,setAlab]=useState(''),[apl,setApl]=useState(null),[zone,setZone]=useState(null),[rwin,setRwin]=useState('h24');const zd=useZoneData(zone||(ready&&LIVE?HOMEZ:null));const [prod,setProd]=useState('tv'),[fp,setFp]=useState(0),[tvPlay,setTvPlay]=useState(false),[fm,setFm]=useState(15),[ov,setOv]=useState({cells:true,lsr:true,spc:false});const desk=useLiveDesk(zone,zd);const tvB=zone?{w:zone.lon-(BOX.e-BOX.w)/2,e:zone.lon+(BOX.e-BOX.w)/2,s:zone.lat-(BOX.n-BOX.s)/2,n:zone.lat+(BOX.n-BOX.s)/2}:BOX;const tv=useTv(tvB,ready&&LIVE&&prod==='tv');
+  const mp=useMyPlace(ready);const [ap,setAp]=useState(null);const place=ap||mp.place;const [wtick,setWtick]=useState(0);const W=useWx(ready?place:null,wtick);
+  const [pick,setPick]=useState(false),[heard,setHeard]=useState(''),[lg,setLg]=useState(0);const micSess=useRef(0),dictOn=useRef(0);
+  const [alab,setAlab]=useState(''),[apl,setApl]=useState(null),[zone,setZone]=useState(null),[rwin,setRwin]=useState('h24');const zd=useZoneData(ready&&LIVE?place:zone);const [prod,setProd]=useState('tv'),[fp,setFp]=useState(0),[tvPlay,setTvPlay]=useState(false),[fm,setFm]=useState(15),[ov,setOv]=useState({cells:true,lsr:true,spc:false});const desk=useLiveDesk(LIVE?place:zone,zd);const tvB=zone?{w:zone.lon-(BOX.e-BOX.w)/2,e:zone.lon+(BOX.e-BOX.w)/2,s:zone.lat-(BOX.n-BOX.s)/2,n:zone.lat+(BOX.n-BOX.s)/2}:BOX;const tv=useTv(tvB,ready&&LIVE&&prod==='tv');
   const tvFollow=useRef(true);useEffect(()=>{const n=tv.fields.length;if(n&&!tvPlay&&tvFollow.current)setFp(n-1)},[tv.times&&tv.times.join(),tvPlay]);
   useEffect(()=>{if(tv.fields.length)tvFollow.current=Math.abs(fp-(tv.fields.length-1))<.01},[fp]);
-  useEffect(()=>{if(!tvPlay||prod!=='tv'||!tv.fields.length)return;let hold=0;const n=tv.fields.length+((tv.fut||[]).length);const id=setInterval(()=>{setFp(v=>{if(v>=n-1){if(++hold<14)return v;hold=0;return 0}return Math.min(n-1,+(v+.125).toFixed(3))})},90);return ()=>clearInterval(id)},[tvPlay,prod,tv.fields.length,(tv.fut||[]).length]);const zr=useRain(zone?zone.lat:LA,zone?zone.lon:LO,zone?zone.name:'Bradley, OK');const remote=!!zone;const [answer,setAnswer]=useState(''),[busy,setBusy]=useState(false),[chips,setChips]=useState([]);const capRef=useRef({});
+  useEffect(()=>{if(!tvPlay||prod!=='tv'||!tv.fields.length)return;let hold=0;const n=tv.fields.length+((tv.fut||[]).length);const id=setInterval(()=>{setFp(v=>{if(v>=n-1){if(++hold<14)return v;hold=0;return 0}return Math.min(n-1,+(v+.125).toFixed(3))})},90);return ()=>clearInterval(id)},[tvPlay,prod,tv.fields.length,(tv.fut||[]).length]);const zr=useRain(zone?zone.lat:null,zone?zone.lon:null,zone?zone.name:'');const remote=!!zone;const [answer,setAnswer]=useState(''),[busy,setBusy]=useState(false),[chips,setChips]=useState([]);const capRef=useRef({});
   const [caps,setCaps]=useState({sample:false,tts:false,mic:false}),[live,setLive]=useState(false),[speakOn,setSpeakOn]=useState(false);
-  const [grid,setGrid]=useState(()=>{try{return localStorage.getItem('okgw-grid')==='1'}catch(e){return false}});GRIDON=grid;
+  const [grid,setGrid]=useState(()=>{try{return localStorage.getItem('okgw-grid2')==='1'}catch(e){return false}});GRIDON=grid;
   const [layers,setLayers]=useState(()=>({sat:true,wx:true,lines:GRIDON,gas:GRIDON,mes:true}));
-  useEffect(()=>{try{localStorage.setItem('okgw-grid',grid?'1':'0')}catch(e){}setLayers(l=>({...l,lines:grid,gas:grid}))},[grid]);
+  useEffect(()=>{if(ready&&LIVE&&(grid||prod==='off')&&!window.__LG){window.__LG=1;liveGrid().then(()=>setLg(v=>v+1)).catch(e=>{window.__LGE=String(e)})}},[ready,grid,prod]);
+  useEffect(()=>{try{localStorage.setItem('okgw-grid2',grid?'1':'0')}catch(e){}setLayers(l=>({...l,lines:grid,gas:grid}))},[grid]);
   const [tab,setTab]=useState('map'),[atab,setAtab]=useState('lines');
-  const recRef=useRef(null),dictBase=useRef(''),submitRef=useRef(null);
+  const recRef=useRef(null),dictBase=useRef(''),submitRef=useRef(null),voiceRef=useRef(null);
   useEffect(()=>{(WDP=WeatherDataProvider.detect()).init().then(()=>{try{trackCells();stormImpacts();window.__CELLS=CELLS;window.__M=MOTION;window.__IMP=IMPACTS}catch(e){window.__TE=String(e)};setReady(true)}).catch(e=>setErr('Could not decode the embedded weather snapshot in this browser.'))},[]);
   window.__select=it=>{setSel(it)};
   const S=useMemo(()=>ready&&sel?seriesFor(sel):null,[ready,sel]);
@@ -1334,30 +1510,44 @@ function App(){
     claude.use('sample').then(s=>{if(s){sample=s;setCaps(c=>({...c,sample:true}))}}).catch(()=>{});
     claude.use('tts').then(t=>{if(t){tts=t;setCaps(c=>({...c,tts:true}))}}).catch(()=>{});
     claude.use('dictation').then(d=>{if(!d)return;dict=d;setCaps(c=>({...c,mic:true}));
-      d.onPartial(({text})=>setQ((dictBase.current+' '+text).trim()));
-      d.onFinal(({text})=>{dictBase.current=(dictBase.current+' '+text).trim();setQ(dictBase.current)});
-      d.onState(({state})=>{const l=state==='listening';setLive(l);if(!l&&dictBase.current){const v=dictBase.current;dictBase.current='';submitRef.current&&submitRef.current(v)}})}).catch(()=>{});}
+      d.onPartial(({text})=>{if(!dictOn.current)return;setQ(mergeT(dictBase.current,text))});
+      d.onFinal(({text})=>{if(!dictOn.current)return;dictBase.current=mergeT(dictBase.current,text);setQ(dictBase.current)});
+      d.onState(({state})=>{const l=state==='listening';setLive(l);if(l||!dictOn.current)return;const v=dictBase.current.trim();dictOn.current=0;dictBase.current='';
+        if(v)voiceRef.current&&voiceRef.current(v);else setAnswer('I did not catch that. Tap the mic and try again.')})}).catch(()=>{});}
     const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(SR)setCaps(c=>({...c,mic:true}));},[]);
   function speak(t){if(tts&&speakOn)tts.speak(String(t).slice(0,1500)).catch(()=>{});else if(speakOn&&window.speechSynthesis){speechSynthesis.cancel();speechSynthesis.speak(new SpeechSynthesisUtterance(t))}}
+  function hush(){try{tts&&tts.stop&&tts.stop()}catch(e){}try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}}
   function micClick(){
-    if(dict){if(live){dict.stop().catch(()=>{});return}dictBase.current='';setQ('');dict.start().catch(e=>{setAnswer('Voice input is not available here. Type your question instead.')});return}
+    if(live){if(dict){dict.stop().catch(()=>{})}else if(recRef.current){try{recRef.current.stop()}catch(e){}}return}
+    const sid=++micSess.current;hush();setQ('');setHeard('');setAnswer('');setChips([]);setOpen(false);
+    if(dict){dictBase.current='';dictOn.current=sid;dict.start().catch(e=>{dictOn.current=0;setAnswer('Voice input is not available here. Type your question instead.')});return}
     const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return;
-    if(recRef.current){recRef.current.stop();return}
-    const r=new SR();r.lang='en-US';r.interimResults=true;r.onresult=e=>{const t=[...e.results].map(x=>x[0].transcript).join(' ');setQ(t);if(e.results[e.results.length-1].isFinal)r._final=t};
-    r.onend=()=>{setLive(false);recRef.current=null;if(r._final)submit(r._final)};r.onerror=()=>{setLive(false);recRef.current=null;setAnswer('Microphone was blocked in this view. Type your question instead.')};
-    recRef.current=r;setLive(true);r.start()}
-  async function submit(text){text=(text??q).trim();if(!text)return;setOpen(false);const hits=search(text);
+    if(recRef.current){try{recRef.current.abort()}catch(e){}recRef.current=null}
+    const r=new SR();r.lang='en-US';r.interimResults=true;r.continuous=false;r.maxAlternatives=1;let fin='',tmp='',done=false;
+    r.onresult=e=>{if(sid!==micSess.current)return;let f='',t='';for(let i=0;i<e.results.length;i++){const x=e.results[i][0].transcript;if(e.results[i].isFinal)f=mergeT(f,x);else t=mergeT(t,x)}fin=f;tmp=t;setQ(mergeT(f,t))};
+    r.onerror=e=>{if(sid!==micSess.current||done)return;done=true;setLive(false);recRef.current=null;
+      setAnswer(e.error==='no-speech'?'I did not hear anything. Tap the mic and try again.':/not-allowed|service-not-allowed/.test(e.error)?'The microphone is blocked for this page. Allow it in your browser settings, or type your question.':'Voice input stopped ('+e.error+'). Tap the mic and try again.')};
+    r.onend=()=>{if(sid!==micSess.current||done)return;done=true;setLive(false);recRef.current=null;const v=mergeT(fin,tmp).trim();if(v)voiceRef.current&&voiceRef.current(v);else setAnswer('I did not catch that. Tap the mic and try again.')};
+    recRef.current=r;setLive(true);try{r.start()}catch(e){done=true;setLive(false);recRef.current=null;setAnswer('Voice input could not start. Type your question instead.')}}
+  function onVoice(v){v=cleanSpoken(v);setQ(v);setHeard(v);submitRef.current&&submitRef.current(v,true)}
+  voiceRef.current=onVoice;
+  async function submit(text,fromVoice){text=(text??q).trim();if(!text)return;if(!fromVoice)setHeard('');hush();setOpen(false);const hits=search(text);
+    const placeOf=x=>x?(x.n?{name:placeName(x),lat:x.lat,lon:x.lon}:{name:x.type==='Town'?x.label+', OK':x.label.replace(/ Mesonet.*$/,''),lat:x.lat,lon:x.lon}):null;
     const question=/\?|^(how|what|when|will|is|are|where|which|should|show|rank|tell|give|any)\b/i.test(text)||text.split(/\s+/).length>4;
     capRef.current={};setAlab('');window.__cap=(k,v)=>{capRef.current[k]=v;if(k==='nr'&&v.place){setAlab(v.place);setApl({name:v.place,lat:v.lat,lon:v.lon})}};setApl(null);
     const localFor=it=>{if(STORMQ.test(text)){const L=localStorm(it);capRef.current={...L.cap,fc:summaryFor(it,seriesFor(it))};return L.text}capRef.current={fc:summaryFor(it,seriesFor(it))};return localAnswer(it,seriesFor(it))};
     const assetAsk=GRIDON&&ASSETQ.test(text);if(!GRIDON&&/\b(kv|substations?|transmission|power lines?|compressors?|gas plants?)\b/i.test(text)){const m='Power-grid details are hidden in this weather app. Tap "Grid layer" under the map to turn them on, then ask again.';setAnswer(m);setChips([]);speak(m);return}const pq=assetAsk?null:(extractPlace(text)||extractPlace2(text));
     const rp=(RAINQ.test(text)||WINQ.test(text)||(pq&&question&&!STORMQ.test(text)))?pq:null;
     const amountQ=/how much|inches|totals?|fallen|rainfall|did it rain|has it rained|so far|last|past/i.test(text);
-    if(LIVE&&FCQ.test(text)&&!(RAINQ.test(text)&&amountQ&&!/chance|odds|probab/i.test(text))&&!STORMQ.test(text.replace(/storm(s|y)? chance|chance of (thunder)?storms?/ig,''))){
-      const fp=assetAsk?null:(extractPlace2(text)||extractPlace(text)||null),pl=fp?(fp.n?fp:{n:fp.label.replace(/,.*$/,''),s:'OK',lat:fp.lat,lon:fp.lon}):{n:'Bradley',s:'OK',lat:LA,lon:LO};
-      capRef.current={};window.__cap=(k,v)=>{capRef.current[k]=v};setAlab(placeName(pl));setApl({name:placeName(pl),lat:pl.lat,lon:pl.lon});setAnswer('Checking the forecast…');setChips([]);const a=await fcAnswer(pl,text);setAnswer(a);speak(a);return}
-    const gp=!question&&!rp?findPlaces(text)[0]:null;if(gp&&!WDP.isHome(gp.lat,gp.lon)&&(/\d{5}/.test(text)||!hits[0]||hits[0].type!=='Town')){capRef.current={};setAlab(placeName(gp));showPlace({name:placeName(gp),lat:gp.lat,lon:gp.lon});const a=await rainAnswer(gp,text);setAnswer(a);setChips(chipsFrom(capRef.current));speak(a);return}
-    if(hits[0]&&!question&&!rp){setSel(hits[0]);const a=localFor(hits[0]);setAnswer(a);setChips(chipsFrom(capRef.current));speak(a);return}
+    if(!(GRIDON&&ASSETQ.test(text))&&(/\b(drone|fly|flying|flyable)\b/i.test(text)||(/\b(wind|winds|windy|gusts?|breez\w*)\b/i.test(text)&&WINDHQ.test(text)))){
+      const fp=placeOf(extractPlace2(text)||extractPlace(text))||place;setAp(fp);setAlab(fp.name);setApl(fp);setAnswer('Checking hourly wind…');setChips([]);
+      const W2=await getWx(fp);const a=windAnswer(W2,text);const t=typeof a==='string'?a:a.text;setAnswer(t);speak(typeof a==='string'?a:a.speak);setTimeout(()=>go('drone'),80);return}
+    if(FCQ.test(text)&&!(RAINQ.test(text)&&amountQ&&!/chance|odds|probab/i.test(text))&&!STORMQ.test(text.replace(/storm(s|y)? chance|chance of (thunder)?storms?/ig,''))){
+      const fp=assetAsk?null:(extractPlace2(text)||extractPlace(text)||null),pl=fp?placeOf(fp):place;
+      capRef.current={};window.__cap=(k,v)=>{capRef.current[k]=v};setAlab(pl.name);setApl(pl);if(fp)setAp(pl);setAnswer('Checking the forecast…');setChips([]);const a=await fcAnswer(pl,text);setAnswer(a);speak(a);return}
+    const gp=!question&&!rp?findPlaces(text)[0]:null;if(gp&&(/\d{5}/.test(text)||!hits[0]||hits[0].type!=='Town'||!WDP.isHome(gp.lat,gp.lon))){const pp=placeOf(gp);capRef.current={};setAlab(pp.name);showPlace(pp,true);const a=quickAnswer(await getWx(pp));setAnswer(a);setChips([]);speak(a);go('now');return}
+    if(hits[0]&&!question&&!rp){setSel(hits[0]);if(/Town|Mesonet/.test(hits[0].type)){const pp=placeOf(hits[0]);setAlab(pp.name);showPlace(pp,true);const a=quickAnswer(await getWx(pp));setAnswer(a);setChips([]);speak(a);go('now');return}const a=localFor(hits[0]);setAnswer(a);setChips(chipsFrom(capRef.current));speak(a);return}
+    if(!rp&&RAINQ.test(text)&&!STORMQ.test(text)&&!(GRIDON&&assetAsk)){setAlab(place.name);setApl(place);setAnswer('Checking rainfall…');setChips([]);const a=await rainAnswer(place,text);setAnswer(a);speak(a);return}
     if(sample){setBusy(true);setAnswer('Thinking…');setChips([]);
       try{const r=await sample(`You are the AI meteorologist inside "Weather Intelligence". Its home zone is 20 miles around Bradley, Oklahoma (34.8761 N, 97.7089 W; Grady, McClain, Garvin, Stephens counties), but RAINFALL WORKS FOR ANY PLACE IN THE CONTIGUOUS US. Data snapshot: Saturday Dec 5 2026; rainfall grid as of ${NR_TIME}; Bradley-zone radar 4:50 PM CST. Tornado Watch 708 until 10 PM CST and a Flood Watch until 2 AM CST Sunday cover the Bradley area.
 
@@ -1370,10 +1560,10 @@ ${GRIDON?`FORECAST / GRID in the Bradley zone: search_assets to resolve a line, 
 
 GENERAL WEATHER KNOWLEDGE (how storms, dBZ, flash flooding, soil saturation, wind chill, climate normals, safety, what a watch vs warning means): answer from your own meteorology knowledge in plain words and start that part with "General knowledge:". Typical monthly normals may be given as approximate.
 
-Use tool numbers exactly; never invent measured values. Start with one short headline sentence that answers directly (e.g. "Foster, OK: about 1.42 in in the last 24 hours."), then 1 to 4 short plain sentences. Inches to 2 decimals, times in CST. Call totals model estimates, not gauge readings.\n\nQuestion: ${text}`,{tools:GRIDON?TOOLS:TOOLS.filter(t=>t.name!=='search_assets'&&t.name!=='rank_lines'),modelTier:'default',onText:({text})=>setAnswer(text)});
+Never mention power lines, kV, substations, plants, compressors or the grid unless the question asks about them. Use tool numbers exactly; never invent measured values. Start with one short headline sentence that answers directly (e.g. "Foster, OK: about 1.42 in in the last 24 hours."), then 1 to 4 short plain sentences. Inches to 2 decimals, times in CST. Call totals model estimates, not gauge readings.\n\nQuestion: ${text}`,{tools:GRIDON?TOOLS:TOOLS.filter(t=>t.name!=='search_assets'&&t.name!=='rank_lines'),modelTier:'default',onText:({text})=>setAnswer(text)});
         setAnswer(r.text);setChips(chipsFrom(capRef.current));speak(r.text);const nr=capRef.current.nr;if(nr&&nr.lat!=null)showPlace({name:nr.place,lat:nr.lat,lon:nr.lon},true)}catch(e){if(e&&e.code==='not_granted'){sample=null;setCaps(c=>({...c,sample:false}))}if(rp){capRef.current={};window.__cap=(k,v)=>{capRef.current[k]=v};setAlab(placeName(rp));showPlace({name:placeName(rp),lat:rp.lat,lon:rp.lon},true);const a=await rainAnswer(rp,text);setAnswer(a);setChips(chipsFrom(capRef.current));speak(a);return}const it=hits[0]||sel;setSel(it);const a=localFor(it);setAnswer(a);setChips(chipsFrom(capRef.current));speak(a)}
       finally{setBusy(false)}return}
-    if(rp){capRef.current={};window.__cap=(k,v)=>{capRef.current[k]=v};setAlab(placeName(rp));showPlace({name:placeName(rp),lat:rp.lat,lon:rp.lon},true);setAnswer('Checking rainfall…');const a=await rainAnswer(rp,text);setAnswer(a);setChips(chipsFrom(capRef.current));speak(a);return}
+    if(rp){capRef.current={};window.__cap=(k,v)=>{capRef.current[k]=v};const pp=placeOf(rp);setAlab(pp.name);showPlace(pp,true);setAnswer('Checking rainfall…');const a=await rainAnswer(rp,text);setAnswer(a);setChips([]);speak(a);return}
     const it=hits[0]||sel;setSel(it);const a=(hits[0]?'':'No exact match, showing '+it.label+'. ')+localFor(it);setAnswer(a);setChips(chipsFrom(capRef.current));speak(a)}
   submitRef.current=submit;
   const sugg=useMemo(()=>search(q),[q]);
@@ -1386,7 +1576,7 @@ Use tool numbers exactly; never invent measured values. Start with one short hea
   const nearMes=D.mes.filter(m=>m.rain!=null).map(m=>({...m,d:miles(sel.lat,sel.lon,m.lat,m.lon)})).sort((a,b)=>a.d-b.d)[0];
   const hub=isHub(sel.lat,sel.lon)&&!sel.seg;
   const nwsTot=D.nws.qpf.reduce((a,b)=>a+b,0)/1000;
-  const showPlace=(p,quiet)=>{if(WDP.isHome(p.lat,p.lon)){setZone(null);setSel({type:'Place',key:'pt:'+p.lat+p.lon,label:p.name,sub:fmt(miles(LA,LO,p.lat,p.lon),1)+' mi from Bradley',lat:p.lat,lon:p.lon})}else setZone({name:p.name,lat:+p.lat,lon:+p.lon});if(!quiet)setTimeout(()=>go('map'),60)};window.__show=showPlace;
+  const showPlace=(p,quiet)=>{setAp({name:p.name,lat:+p.lat,lon:+p.lon});if(WDP.isHome(p.lat,p.lon)){setZone(null);setSel({type:'Place',key:'pt:'+p.lat+p.lon,label:p.name,sub:fmt(miles(LA,LO,p.lat,p.lon),1)+' mi from Bradley',lat:p.lat,lon:p.lon})}else setZone({name:p.name,lat:+p.lat,lon:+p.lon});if(!quiet)setTimeout(()=>go('now'),60)};window.__show=showPlace;
   const go=id=>{setTab(id);const el=document.getElementById(id);el&&el.scrollIntoView&&el.scrollIntoView({behavior:'smooth',block:'start'})};
   const L=(k,label)=>html`<button class=${'chip'+(layers[k]?' on':'')} onClick=${()=>setLayers(l=>({...l,[k]:!l[k]}))} aria-pressed=${layers[k]}>${label}</button>`;
   const detail=sel.seg?html`<p>${sel.seg.owner||'Owner not listed in HIFLD'} · ${sel.seg.len} mi · ${sel.seg.near} mi from Bradley at closest${sel.seg.yr?' · source '+sel.seg.yr:''}</p>
@@ -1397,8 +1587,8 @@ Use tool numbers exactly; never invent measured values. Start with one short hea
     :sel.mes?html`<p>Observed today: ${sel.mes.rain==null?'rain sensor missing in feed':sel.mes.rain+' in since midnight'}${sel.mes.t!=null?` · ${sel.mes.t}°F, RH ${sel.mes.rh}%, ${sel.mes.wd} ${sel.mes.ws} g${sel.mes.wg} mph`:''} (4:40 PM CST)</p>`
     :html`<p>${sel.sub}</p>`;
   return html`<div class="app">
-   <header class="top"><div class="brand"><h1>Weather <b>Intelligence</b></h1><p><i></i>Radar · Rainfall · AI Forecast · Bradley, OK</p></div><div class="spacer"></div>
-     ${caps.tts||window.speechSynthesis?html`<button class=${'icon-btn'+(speakOn?' on':'')} onClick=${()=>{setSpeakOn(v=>!v);if(speakOn){tts&&tts.stop&&tts.stop();window.speechSynthesis&&speechSynthesis.cancel()}}} aria-pressed=${speakOn}>${speakOn?'🔊 Speaking':'🔈 Speak answers'}</button>`:null}</header>
+   <header class="top"><div class="brand"><h1>Weather <b>Intelligence</b></h1><p><i></i>${LIVE?'Live':'Saved Dec 5 data'} · ask by voice or text</p></div><div class="spacer"></div>
+     ${caps.tts||window.speechSynthesis?html`<button class=${'icon-btn'+(speakOn?' on':'')} onClick=${()=>{setSpeakOn(v=>!v);if(speakOn){tts&&tts.stop&&tts.stop();window.speechSynthesis&&speechSynthesis.cancel()}}} aria-pressed=${speakOn}>${speakOn?'🔊 On':'🔈 Speak'}</button>`:null}</header>
    <form class="search" onSubmit=${e=>{e.preventDefault();open&&sugg[hi]&&!/\s/.test(q.trim())?(setSel(sugg[hi]),setQ(sugg[hi].label),setOpen(false),setAnswer(localAnswer(sugg[hi],seriesFor(sugg[hi]))),setChips(chipsFrom({fc:summaryFor(sugg[hi],seriesFor(sugg[hi]))})),speak(localAnswer(sugg[hi],seriesFor(sugg[hi])))):submit()}}>
      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5b6f90" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
      <input value=${q} onInput=${e=>{setQ(e.target.value);setOpen(true);setHi(0)}} onFocus=${()=>setOpen(true)} onBlur=${()=>setTimeout(()=>setOpen(false),180)}
@@ -1408,18 +1598,23 @@ Use tool numbers exactly; never invent measured values. Start with one short hea
      ${caps.mic&&html`<button type="button" class=${'mic'+(live?' live':'')} onClick=${micClick} aria-label=${live?'Stop listening':'Speak a search'}><svg viewBox="0 0 24 24" fill="#fff"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V21h2v-2.1A7 7 0 0 0 19 12h-2Z"/></svg></button>`}
      ${open&&sugg.length>0&&html`<div class="sugg">${sugg.map((it,i)=>html`<button type="button" key=${it.key} class=${i===hi?'hi':''} onMouseDown=${()=>{setSel(it);setQ(it.label);setOpen(false);const a=localAnswer(it,seriesFor(it));setAnswer(a);setChips(chipsFrom({fc:summaryFor(it,seriesFor(it))}));speak(a)}}><span class="tag">${it.type}</span><span>${it.label}</span><small>${it.sub}</small></button>`)}</div>`}
    </form>
+   ${!LIVE&&html`<div class="snapban">Saved data from Dec 5, 2026. For live weather open <a href="https://nlaps33.github.io/oklahoma-grid-weather/" target="_blank" rel="noopener">the live app</a>.</div>`}
    ${answer&&(()=>{const m=answer.match(/^(.+?[.!?])(\s|$)([\s\S]*)$/);const head=m?m[1]:answer,body=m?m[3].trim():'';
      return html`<div class="answer" aria-live="polite"><div class="anshead"><span class="ai">AI</span><span class="aplace">${alab||sel.label}</span><span class="spacer"></span>
        <button class="icon-btn" onClick=${()=>{if(tts)tts.speak(answer.slice(0,1500)).catch(()=>{});else if(window.speechSynthesis){speechSynthesis.cancel();speechSynthesis.speak(new SpeechSynthesisUtterance(answer))}}} aria-label="Read answer aloud">🔊 Speak</button>
-       <button class="icon-btn" onClick=${()=>apl?showPlace(apl):alab&&window.__nr.findPlaces(alab)[0]?showPlace((p=>({name:placeName(p),lat:p.lat,lon:p.lon}))(window.__nr.findPlaces(alab)[0])):go('map')}>Show on map</button><button class="icon-btn" onClick=${()=>{setAnswer('');setChips([])}} aria-label="Dismiss">✕</button></div>
-       <h3 class="ahl">${busy&&answer==='Thinking…'?html`<span class="dots">Thinking</span>`:head}</h3>${body&&html`<p>${body}</p>`}
+       <button class="icon-btn" onClick=${()=>apl?showPlace(apl):alab&&window.__nr.findPlaces(alab)[0]?showPlace((p=>({name:placeName(p),lat:p.lat,lon:p.lon}))(window.__nr.findPlaces(alab)[0])):go('map')}>Show on map</button><button class="icon-btn" onClick=${()=>{setAnswer('');setChips([]);setHeard('')}} aria-label="Dismiss">✕</button></div>
+       ${heard&&html`<p class="heard">You said: “${heard}”</p>`}<h3 class="ahl">${busy&&answer==='Thinking…'?html`<span class="dots">Thinking</span>`:head}</h3>${body&&html`<p>${body}</p>`}
        ${chips.length>0&&html`<div class="achips">${chips.map((c,i)=>html`<span key=${i} class=${'achip '+c.k}>${c.t}</span>`)}</div>`}</div>`})()}
-   ${remote||LIVE?html`<div class="alerts">${zd.alerts&&zd.alerts.src==='live'?(zd.alerts.items.length?zd.alerts.items.map((z,i)=>html`<div key=${i} class=${'alert '+z.kind}><span class="ab">${z.kind==='warn'?'WARNING':z.kind==='tor'?'WATCH':'ALERT'}</span><b>${z.event}</b><span>${z.until?'until '+new Date(z.until).toLocaleString('en-US',{hour:'numeric',minute:'2-digit',weekday:'short'}):''}</span></div>`):html`<div class="alert off"><span class="ab">NWS</span><b>No active alerts for ${zone?zone.name:'Bradley, OK'}</b><span>live</span></div>`):html`<div class="alert info"><span class="ab">ALERTS</span><b>${zone?zone.name:'Bradley, OK'}</b><span class="zr">${zd.alerts?zd.alerts.reason:'Loading…'}</span></div>`}</div>`:html`<div class="alerts">${HAZ.map(z=>html`<div key=${z.k} class=${'alert '+z.k+(h>=z.from&&h<=z.to?'':' off')}><span class="ab">${z.k==='tor'?'WATCH':z.k==='warn'?'WARNING':'FLOOD'}</span><b>${z.label}</b><span>until ${z.until}</span></div>`)}</div>`}
-   ${remote?html`<section class="card mapwide" id="map"><h2>Rain Map · ${zone.name} <em>tap a window below</em></h2><button class="resetz" onClick=${()=>{setZone(null);setAnswer('')}}>⌂ Reset to Bradley, OK (Home Zone)</button>
-      <${RemoteMap} zone=${zone} win=${rwin} setWin=${setRwin} prod=${prod} fm=${fm} desk=${desk} ov=${ov} r=${zr} tv=${tv} fp=${fp}/><${LiveRadarBar} prod=${prod} setProd=${setProd} fm=${fm} setFm=${setFm} ov=${ov} setOv=${setOv} tv=${tv} fp=${fp} setFp=${setFp} tvPlay=${tvPlay} setTvPlay=${setTvPlay}/></section>`:html`<section class="card mapwide" id="map"><h2>${GRIDON?"48-Hr Radar & Grid Map":"Live Radar & Rain Map"} <em>${LIVE&&prod!=='off'?'live radar':isRad?'observed radar':'model precipitation'}${GRIDON?' · tap any line or asset':' · tap a town for its forecast'}</em></h2>
-      <${MapView} setLayers=${setLayers} h=${h} sel=${sel} setSel=${it=>{setSel(it);setAnswer('')}} layers=${layers} assetRisk=${assetRisk} prod=${prod} fm=${fm} desk=${desk} ov=${ov} lalerts=${LIVE&&zd.alerts&&zd.alerts.polygons||null} tv=${tv} fp=${fp}/>
+   ${remote||LIVE?html`<div class="alerts">${zd.alerts&&zd.alerts.src==='live'?(zd.alerts.items.length?zd.alerts.items.map((z,i)=>html`<div key=${i} class=${'alert '+z.kind}><span class="ab">${z.kind==='warn'?'WARNING':z.kind==='tor'?'WATCH':'ALERT'}</span><b>${z.event}</b><span>${z.until?'until '+new Date(z.until).toLocaleString('en-US',{hour:'numeric',minute:'2-digit',weekday:'short'}):''}</span></div>`):html`<div class="alert off"><span class="ab">NWS</span><b>No active alerts for ${place.name}</b><span>live</span></div>`):html`<div class="alert info"><span class="ab">ALERTS</span><b>${place.name}</b><span class="zr">${zd.alerts?zd.alerts.reason:'Loading…'}</span></div>`}</div>`:html`<div class="alerts">${HAZ.map(z=>html`<div key=${z.k} class=${'alert '+z.k+(h>=z.from&&h<=z.to?'':' off')}><span class="ab">${z.k==='tor'?'WATCH':z.k==='warn'?'WARNING':'FLOOD'}</span><b>${z.label}</b><span>until ${z.until}</span></div>`)}</div>`}
+   ${pick?html`<${PlacePicker} mp=${mp} onDone=${()=>{setPick(false);setAp(null);setZone(null);setWtick(t=>t+1)}}/>`:null}
+   <${NowCard} W=${W} place=${place} onPlace=${()=>setPick(v=>!v)} refresh=${()=>setWtick(t=>t+1)}/>
+   ${ap&&html`<button class="backhome" onClick=${()=>{setAp(null);setZone(null);setAnswer('')}}>⌂ Back to ${mp.place.name}</button>`}
+   <${DayList} W=${W}/>
+   ${remote?html`<section class="card mapwide" id="map"><h2>Rain Map · ${zone.name} <em>tap a window below</em></h2><button class="resetz" onClick=${()=>{setZone(null);setAp(null);setAnswer('')}}>⌂ Back to ${mp.place.name}</button>
+      <${RemoteMap} zone=${zone} win=${rwin} setWin=${setRwin} prod=${prod} fm=${fm} desk=${desk} ov=${ov} r=${zr} tv=${tv} fp=${fp}/><${LiveRadarBar} prod=${prod} setProd=${setProd} fm=${fm} setFm=${setFm} ov=${ov} setOv=${setOv} tv=${tv} fp=${fp} setFp=${setFp} tvPlay=${tvPlay} setTvPlay=${setTvPlay}/></section>`:html`<section class="card mapwide" id="map"><h2>${GRIDON?"48-Hr Radar & Grid Map":"Radar"} <em>${LIVE&&prod!=='off'?'live radar':isRad?'observed radar':'model precipitation'}${GRIDON?' · tap any line or asset':' · tap a town for its forecast'}</em></h2>
+      <${MapView} setLayers=${setLayers} h=${h} sel=${sel} setSel=${it=>{setSel(it);setAnswer('');if(it&&/Town|Place|Mesonet/.test(it.type||''))setAp({name:it.type==='Town'?it.label+', OK':it.label,lat:it.lat,lon:it.lon})}} layers=${layers} assetRisk=${assetRisk} prod=${prod} fm=${fm} desk=${desk} ov=${ov} lalerts=${LIVE&&zd.alerts&&zd.alerts.polygons||null} tv=${tv} fp=${fp}/>
       <${LiveRadarBar} prod=${prod} setProd=${setProd} fm=${fm} setFm=${setFm} ov=${ov} setOv=${setOv} tv=${tv} fp=${fp} setFp=${setFp} tvPlay=${tvPlay} setTvPlay=${setTvPlay}/>
-      <div class="layers">${LIVE?'':L('mes','Mesonet')}${grid&&L('lines','Transmission')}${grid&&L('gas','Gas plants & compressors')}<button class=${'chip gridt'+(grid?' on':'')} onClick=${()=>setGrid(g=>!g)} aria-pressed=${grid} title="Optional power-grid overlay (lines, substations, plants)">${grid?'Grid layer on':'Grid layer'}</button></div>
+      ${grid&&html`<div class="layers">${L('lines','Transmission')}${L('gas','Gas plants & compressors')}</div>`}
       ${!LIVE&&html`<div class="scrub">
        <div class="row"><button class="play" onClick=${()=>setPlaying(p=>!p)} aria-label=${playing?'Pause':'Play'}>${playing?html`<svg viewBox="0 0 16 16"><rect x="3" y="2" width="3.5" height="12"/><rect x="9.5" y="2" width="3.5" height="12"/></svg>`:html`<svg viewBox="0 0 16 16"><path d="M4 2l10 6-10 6z"/></svg>`}</button>
         <div class="trk"><div class="bar"></div>${!LIVE&&html`<div class="rad" style=${{left:((RAD0+48)/96*100)+'%',width:(RADSTEP*(NF-1)/96*100)+'%'}}></div>`}<div class="now" style=${{left:'50%'}}></div><div class="knob" style=${{left:((h+48)/96*100)+'%'}}></div>
@@ -1428,8 +1623,8 @@ Use tool numbers exactly; never invent measured values. Start with one short hea
        <div class="when"><span><b>${when.day} ${when.hm}</b> CST · ${when.date}</span>${isRad?html`<span class="pill rad">Observed radar · 10-min frames</span>`:h>0?html`<span class="pill">+48h Predictive Forecast Active</span>`:html`<span class="pill past">Past 48 h model hindcast</span>`}</div>
       </div>`}
      </section>`}
-   ${remote?html`<${RemotePanel} zone=${zone} zd=${zd} r=${zr}/>`:html`<div class="toprow" id="forecast"><${Hero} S=${S} h=${h} sel=${sel} sev=${sev} hub=${hub}/><${Outlook} S=${S}/></div>
-   <${Hourly} S=${S} h=${h} setH=${setH}/>`}
+   <${HourStrip} W=${W}/>
+   <${DronePlanner} W=${W}/>
 
    ${remote?(grid?html`<section class="card o6" style=${{marginTop:'14px'}} id="assets"><h2>Assets in zone <em>${zone.name}</em></h2>
      ${zd.assets&&zd.assets.src==='live'?html`<p>${zd.assets.lines.length} HIFLD transmission segments and ${zd.assets.compressors.length} compressor stations inside the 20-mile box (live).</p><div class="tbl"><table><thead><tr><th>Line</th><th>kV</th><th>Owner</th></tr></thead><tbody>${zd.assets.lines.slice(0,25).map((f,i)=>html`<tr key=${i}><td>${f.properties.ID}</td><td>${f.properties.VOLTAGE}</td><td>${f.properties.OWNER}</td></tr>`)}</tbody></table></div>`
@@ -1449,10 +1644,13 @@ Use tool numbers exactly; never invent measured values. Start with one short hea
       ${Object.keys(IMPACTS).length>0&&html`<p class="note">Impact badges: each 40+ dBZ cell outline from the 4:50 PM radar is moved forward in 5-minute steps for 60 minutes along the measured motion (${MOTION.mph} mph toward ${MOTION.toward}) and checked against every line, plant, compressor and node.</p>`}
       <p class="note foot">${PUBV} Endpoint names shown as TAP### or UNKNOWN### are withheld in public HIFLD data (CEII). The dot is a public line vertex, not a verified substation; identifying it requires the HIFLD/EIA GIS layer.</p></section>`}
 `}
-   <div style=${{marginTop:'14px'}}><${RainGauge}/></div>
-   <div style=${{marginTop:'14px'}}><${Rainfall} places=${places} setPlaces=${setPlaces} sel=${sel} setSel=${setSel} go=${go}/></div>
-   <${StormDesk} zone=${zone} desk=${desk} model=${zr}/>
-   <div style=${{marginTop:'14px'}}><${NewsStation}/></div>
+   <${RainGauge} W=${W}/>
+   ${LIVE&&html`<${StormDesk} zone=${place} desk=${desk} model=${zr}/>`}
+   <details class="card more" id="more"><summary><h2 style=${{display:'inline'}}>More</h2> <em class="note">compare places · TV weather · grid layer · sources</em></summary>
+    <${Rainfall} places=${places} setPlaces=${setPlaces} sel=${sel} setSel=${setSel} go=${go}/>
+    <div style=${{marginTop:'14px'}}><${NewsStation}/></div>
+    <div class="layers" style=${{marginTop:'14px'}}><button class=${'chip gridt'+(grid?' on':'')} onClick=${()=>setGrid(g=>!g)} aria-pressed=${grid} title="Optional power-grid overlay (lines, substations, plants)">${grid?'Power-grid layer on':'Show power-grid layer'}</button>${!LIVE&&L('mes','Mesonet stations')}</div>
+   </details>
    <details class="card src" style=${{marginTop:'14px'}} id="sources"><summary><h2 style=${{display:'inline'}}>Data sources & notes</h2> <em class="note">tap to open</em></summary>
     <h4>NWS (official forecast)</h4><ul>
      <li><code>https://api.weather.gov/points/34.8761,-97.7089</code> → office OUN, grid 90,67, zone OKZ027, county OKC051, radar KTLX</li>
@@ -1474,7 +1672,7 @@ Use tool numbers exactly; never invent measured values. Start with one short hea
     <p class="note">Snapshot taken Dec 5 2026 at about 4:50 PM CST. This page cannot fetch live data; a hosted version would poll the endpoints above. Risk % is a screening index, not an official forecast product.</p>
    </details>
    <div class="foot">Weather Intelligence · Home zone Bradley, OK · ${LIVE?"Live data":"Data snapshot Dec 5 2026"}</div>
-   <nav class="bottom">${[['map','Radar','M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z'],['forecast','Forecast','M3 17l5-6 4 4 8-9'],['gauge','Rain','M12 3s6 7 6 11a6 6 0 0 1-12 0c0-4 6-11 6-11z'],...(LIVE?[['desk','Storms','M13 2 4 14h7l-1 8 9-12h-7z']]:[]),['news','News','M3 6h18v12H3zM10 9l5 3-5 3z'],...(grid?[['assets','Assets','M5 4h14v16H5zM8 8h8M8 12h8M8 16h5']]:[])].map(([id,l,d])=>html`<button key=${id} class=${tab===id?'on':''} onClick=${()=>go(id)}><svg viewBox="0 0 24 24"><path d=${d}/></svg>${l}</button>`)}</nav>
+   <nav class="bottom">${[['now','Now','M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zm0 4v4l3 2'],['map','Radar','M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z'],['drone','Wind','M3 8h11a3 3 0 1 0-3-3M3 12h15a3 3 0 1 1-3 3M3 16h7'],['gauge','Rain','M12 3s6 7 6 11a6 6 0 0 1-12 0c0-4 6-11 6-11z'],...(LIVE?[['desk','Storms','M13 2 4 14h7l-1 8 9-12h-7z']]:[['more','More','M5 12h.01M12 12h.01M19 12h.01']]),...(grid?[['assets','Assets','M5 4h14v16H5zM8 8h8M8 12h8M8 16h5']]:[])].map(([id,l,d])=>html`<button key=${id} class=${tab===id?'on':''} onClick=${()=>go(id)}><svg viewBox="0 0 24 24"><path d=${d}/></svg>${l}</button>`)}</nav>
   </div>`}
 ReactDOM.createRoot(document.getElementById('root')).render(html`<${App}/>`);
 })();
