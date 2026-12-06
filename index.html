@@ -1428,14 +1428,19 @@ const WINDHQ=/\b(drone|fly|flying|flyable|hourly|per hour|each hour|by the hour|
 /* ---------- Kokoro "af_heart" voice, runs on the phone (no key, no server) ---------- */
 const KOKORO_JS='https://cdn.jsdelivr.net/npm/kokoro-js@1.2.1/dist/kokoro.web.js';
 const KW=`import {KokoroTTS} from '${KOKORO_JS}';
-let P=null,cur=0;
-const load=()=>P||(P=KokoroTTS.from_pretrained('onnx-community/Kokoro-82M-v1.0-ONNX',{dtype:'q8',device:'wasm',progress_callback:p=>{if(p&&p.status==='progress'&&/\\.onnx$/.test(p.file||''))postMessage({t:'prog',pct:Math.round(p.progress||0)})}}).then(t=>{postMessage({t:'ready'});return t}).catch(e=>{P=null;throw e}));
+let P=null,cur=0;const ID='onnx-community/Kokoro-82M-v1.0-ONNX';
+const opt=d=>({dtype:d==='webgpu'?'fp32':'q8',device:d,progress_callback:p=>{if(p&&p.status==='progress'&&/\\.onnx$/.test(p.file||''))postMessage({t:'prog',pct:Math.round(p.progress||0)})}});
+const load=()=>P||(P=(async()=>{let gpu=false;try{gpu=!!(navigator.gpu&&await navigator.gpu.requestAdapter())}catch(e){}
+  let tts=null,mode='wasm';
+  if(gpu){postMessage({t:'mode',mode:'webgpu'});try{tts=await KokoroTTS.from_pretrained(ID,opt('webgpu'));const a=await tts.generate('Ready.',{voice:'af_heart'});let mx=0;for(const v of a.audio)mx=Math.max(mx,Math.abs(v));if(!(mx>0.01&&mx<5))throw new Error('bad gpu audio');mode='webgpu'}catch(e){console.warn('Kokoro GPU off',String(e));tts=null}}
+  if(!tts){postMessage({t:'mode',mode:'wasm'});tts=await KokoroTTS.from_pretrained(ID,opt('wasm'))}
+  postMessage({t:'ready',mode});return tts})().catch(e=>{P=null;throw e}));
 onmessage=async e=>{const m=e.data;
   if(m.t==='load'){try{await load()}catch(err){postMessage({t:'fail',err:String(err)})}return}
   if(m.t==='cancel'){cur=m.id;return}
   if(m.t==='say'){cur=m.id;try{const tts=await load();for(let i=0;i<m.parts.length;i++){if(cur!==m.id)return;const t0=Date.now();const a=await tts.generate(m.parts[i],{voice:'af_heart'});if(cur!==m.id)return;const w=a.toWav();postMessage({t:'audio',id:m.id,i,ms:Date.now()-t0,wav:w},[w])}}catch(err){postMessage({t:'fail',id:m.id,err:String(err)})}}};`;
 let jAud=null,jUrl=null,askByVoice=false;
-let kW=null,kReady=false,kPct=0,kFail=false,kId=0,kQ=[],kPlaying=false,kLast=[],kStat={ms:0,n:0};const kSubs=new Set();
+let kW=null,kMode='',kReady=false,kPct=0,kFail=false,kId=0,kQ=[],kPlaying=false,kLast=[],kStat={ms:0,n:0};const kSubs=new Set();
 const kNote=()=>kSubs.forEach(f=>{try{f()}catch(e){}});
 function silentWav(){const n=400,b=new ArrayBuffer(44+n),v=new DataView(b),w=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i))};w(0,'RIFF');v.setUint32(4,36+n,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,8000,true);v.setUint32(28,8000,true);v.setUint16(32,1,true);v.setUint16(34,8,true);w(36,'data');v.setUint32(40,n,true);for(let i=0;i<n;i++)v.setUint8(44+i,128);let s='';new Uint8Array(b).forEach(x=>s+=String.fromCharCode(x));return 'data:audio/wav;base64,'+btoa(s)}
 function jUnlock(){if(!LIVE)return;kStart();try{if(!jAud){jAud=new Audio();jAud.playsInline=true}if(jAud.paused&&!kPlaying){jAud.src=silentWav();const p=jAud.play();p&&p.catch(()=>{})}}catch(e){}}
@@ -1443,13 +1448,14 @@ function kStart(){if(kW||!LIVE||kFail)return;try{const u=URL.createObjectURL(new
 function phoneSay(t){try{if(window.speechSynthesis){speechSynthesis.cancel();speechSynthesis.speak(new SpeechSynthesisUtterance(t))}}catch(e){}}
 function kMsg(e){const m=e.data||{};
   if(m.t==='prog'){kPct=m.pct;kNote()}
-  else if(m.t==='ready'){kReady=true;try{localStorage.setItem('okgw-kokoro','1')}catch(_){}kNote()}
+  else if(m.t==='mode'){kMode=m.mode;kPct=0;kNote()}
+  else if(m.t==='ready'){kReady=true;kMode=m.mode;try{localStorage.setItem('okgw-kokoro','1')}catch(_){}kNote()}
   else if(m.t==='fail'){console.warn('Kokoro voice',m.err);if(!kReady){kFail=true;try{kW&&kW.terminate()}catch(_){}kW=null;kNote()}if(m.id&&m.id===kId){const rest=kLast.join(' ');kStop();phoneSay(rest)}}
   else if(m.t==='audio'&&m.id===kId){kStat.ms+=m.ms;kStat.n++;kLast=kLast.slice(1);kQ.push(new Blob([m.wav],{type:'audio/wav'}));kPump()}}
 function kPump(){if(kPlaying||!kQ.length)return;const bl=kQ.shift(),id=kId;if(!jAud){jAud=new Audio();jAud.playsInline=true}if(jUrl)URL.revokeObjectURL(jUrl);jUrl=URL.createObjectURL(bl);jAud.src=jUrl;kPlaying=true;
   jAud.onended=()=>{if(id!==kId)return;kPlaying=false;kPump()};const p=jAud.play();p&&p.catch(()=>{kPlaying=false})}
 function kStop(){kId++;kQ=[];kPlaying=false;kLast=[];try{jAud&&jAud.pause()}catch(e){}try{kW&&kW.postMessage({t:'cancel',id:kId})}catch(e){}}
-const kParts=t=>{const ss=(sayText(t).match(/[^.!?;:]+[.!?;:]*/g)||[]).map(s=>s.trim()).filter(Boolean),out=[];ss.forEach(s=>{const L=out[out.length-1];if(L&&L.length+s.length<120)out[out.length-1]=L+' '+s;else out.push(s)});return out};
+const kParts=t=>{const ss=(sayText(t).match(/[^.!?;:]+[.!?;:]*/g)||[]).map(s=>s.trim()).filter(Boolean),out=[];ss.forEach(s=>{const L=out[out.length-1];if(L&&out.length>1&&L.length+s.length<120)out[out.length-1]=L+' '+s;else out.push(s)});return out};
 const COMPASS={N:'north',NNE:'north-northeast',NE:'northeast',ENE:'east-northeast',E:'east',ESE:'east-southeast',SE:'southeast',SSE:'south-southeast',S:'south',SSW:'south-southwest',SW:'southwest',WSW:'west-southwest',W:'west',WNW:'west-northwest',NW:'northwest',NNW:'north-northwest'};
 const DAYN={Sun:'Sunday',Mon:'Monday',Tue:'Tuesday',Wed:'Wednesday',Thu:'Thursday',Fri:'Friday',Sat:'Saturday'};
 const sayText=t=>String(t).replace(/, OK\b/g,', Oklahoma').replace(/(\d)\s*(?:"|”|″)/g,'$1 inches').replace(/(\d\.\d+)\s*in\b(?!\w)/g,'$1 inches').replace(/°F?/g,' degrees').replace(/\bmph\b/g,'miles per hour').replace(/\b(\d+) g(\d+)\b/g,'$1 gusting $2').replace(/\b(N|NNE|NE|ENE|E|ESE|SE|SSE|S|SSW|SW|WSW|W|WNW|NW|NNW)\b(?= \d)/g,m=>COMPASS[m]).replace(/[💧💨📍⌂✕•·]/gu,', ').replace(/(,\s*)+/g,', ').replace(/\s+/g,' ').trim().slice(0,900);
@@ -1481,7 +1487,7 @@ function NowCard({W,place,onPlace,refresh,onHear}){
     <div class="nc-tile"><span>Last 24 h</span><b>${in2(r.h24)}</b><em>${r.f24!=null?'next 24 h '+in2(r.f24):''}</em></div>
    </div>
    ${onHear&&html`<button class="nc-hear" onClick=${onHear}>▶ Hear the weather</button>`}
-   ${onHear&&LIVE&&html`<p class="nc-voice">${kReady?'Voice: Kokoro (af_heart), running on this phone':kFail?'The Kokoro voice could not load on this device, so the phone voice is reading.':kW?`Downloading the Kokoro voice… ${kPct}% (one time, about 115 MB). The phone voice reads until it is ready.`:'Your first tap downloads the Kokoro voice (one time, about 115 MB, Wi-Fi is best).'}</p>`}</section>`}
+   ${onHear&&LIVE&&html`<p class="nc-voice">${kReady?(kMode==='webgpu'?'Voice: Kokoro (af_heart), running on this phone':'Voice: Kokoro (af_heart), slow mode on this device, so expect short pauses between sentences'):kFail?'The Kokoro voice could not load on this device, so the phone voice is reading.':kW?`Downloading the Kokoro voice… ${kPct}% (one time${kMode==='wasm'?', about 115 MB':kMode==='webgpu'?', about 330 MB':''}). The phone voice reads until it is ready.`:'Your first tap downloads the Kokoro voice one time (up to 330 MB, so Wi-Fi is best).'}</p>`}</section>`}
 function DayList({W}){if(!W||W.error||!W.days||!W.days.length)return null;
   return html`<section class="card days" id="forecast"><h2>${W.days.length>=7?'7-Day':W.days.length+'-Day'} Forecast <em>${W.src==='live'?'live':'saved Dec 5 data'}</em></h2><p class="dl-key"><span>💧 rain chance</span><span>💨 wind / gusts mph</span></p>
    ${W.days.map((d,i)=>html`<div class="dl" key=${d.s}><b class="dl-n">${d.name}</b><${WxIcon} k=${d.icon[0]} size=${30}/>
