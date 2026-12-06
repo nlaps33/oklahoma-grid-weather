@@ -12,6 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="OK Weather">
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
 
+
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Oklahoma Grid & Weather — AI Live Forecast</title>
 <script src="https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.production.min.js"></script>
@@ -812,7 +813,7 @@ async function liveDesk(center,zone,zd){const J=(u,ms)=>WDP._jsonFresh(u,ms);con
 function geoHas(g,lon,lat){const polys=g.type==='MultiPolygon'?g.coordinates:[g.coordinates];return polys.some(rings=>inPoly(lon,lat,rings[0])&&!rings.slice(1).some(h=>inPoly(lon,lat,h)))}
 let DESK=null;
 function useLiveDesk(zone,zd){const [d,setD]=useState(null);const center=zone?{lat:zone.lat,lon:zone.lon,name:zone.name}:{lat:LA,lon:LO,name:'Bradley, OK'};
-  useEffect(()=>{if(!LIVE){setD(null);return}let off=false,id;const run=()=>liveDesk(center,zone,zd).then(r=>{if(!off){DESK=r;setD(r)}});run();id=setInterval(()=>{bustTiles('ridge::');run()},120000);return ()=>{off=true;clearInterval(id)}},[center.lat,center.lon,zd&&zd.assets]);
+  useEffect(()=>{if(!LIVE){setD(null);return}let off=false,id;const run=()=>liveDesk(center,zone,zd).then(r=>{if(!off){DESK=r;setD(r)}});run();id=setInterval(()=>{bustTiles('ridge::');run()},120000);return ()=>{off=true;clearInterval(id)}},[center.lat,center.lon,zd&&zd.assets,LIVE]);
   return d}
 const hailTxt=c=>c.max_size>0?fmt(c.max_size,2).replace(/0$/,'')+'" hail':'no hail';
 function CellBadges({c}){return html`<span class="cb">${c.tvs&&html`<b class="tvs">TVS</b>`}${c.meso&&html`<b class="meso">Meso ${c.meso}</b>`}${c.max_size>0&&html`<b class="hail">${hailTxt(c)}</b>`}${c.posh>0&&html`<b class="posh">POSH ${c.posh}%</b>`}</span>`}
@@ -1073,9 +1074,9 @@ function useZoneData(zone){const [zd,setZd]=useState({});useEffect(()=>{if(!zone
   Promise.all([WDP.alerts(zone.lat,zone.lon),WDP.hourly(zone.lat,zone.lon),WDP.assets(zone.lat,zone.lon)]).then(([alerts,hourly,assets])=>{if(!off){window.__zpoly=alerts&&alerts.polygons||null;setZd({alerts,hourly,assets})}});return ()=>{off=true}},[zone&&zone.lat,zone&&zone.lon]);return zd}
 
 
-function useRain(lat,lon,label){const [lr,setLr]=useState(null);useEffect(()=>{setLr(null);if(!LIVE||!WDP)return;let off=false;WDP.rainfall(lat,lon,label).then(o=>{if(!off&&o&&o.source&&/live/.test(o.source))setLr(o)});return ()=>{off=true}},[lat,lon]);
+function useRain(lat,lon,label){const [lr,setLr]=useState(null);useEffect(()=>{setLr(null);if(!LIVE||!WDP)return;let off=false;WDP.rainfall(lat,lon,label).then(o=>{if(!off&&o&&o.source&&/live/.test(o.source))setLr(o)});return ()=>{off=true}},[lat,lon,LIVE]);
   if(!lr)return rainFull(lat,lon);return {h8:lr.past_8h_in,h24:lr.past_24h_in,h48:lr.past_48h_in,d7:lr.past_7d_in,d10:lr.past_10d_in,f24:lr.next_24h_in,f48:lr.next_48h_in,local_days:lr.local_days,nearest_grid_mi:0,as_of:lr.as_of,live:true}}
-function useMrms(lat,lon){const [m,setM]=useState(null);useEffect(()=>{setM(null);if(!LIVE)return;let off=false;Promise.all(MRW.map(([w])=>WDP._jsonFresh(LX.mrms(lat,lon,w),12000,300000).then(j=>{const v=parseFloat(j.value);return isNaN(v)?null:+(v/25.4).toFixed(2)}).catch(()=>null))).then(v=>{if(!off)setM(Object.fromEntries(MRW.map(([w],i)=>[w,v[i]])))});return ()=>{off=true}},[lat,lon]);return m}
+function useMrms(lat,lon){const [m,setM]=useState(null);useEffect(()=>{setM(null);if(!LIVE)return;let off=false;Promise.all(MRW.map(([w])=>WDP._jsonFresh(LX.mrms(lat,lon,w),12000,300000).then(j=>{const v=parseFloat(j.value);return isNaN(v)?null:+(v/25.4).toFixed(2)}).catch(()=>null))).then(v=>{if(!off)setM(Object.fromEntries(MRW.map(([w],i)=>[w,v[i]])))});return ()=>{off=true}},[lat,lon,LIVE]);return m}
 /* ---------- My Rain Gauge (device location; manual fallback) ---------- */
 const GKEY='okgw-my-gauge-v1';
 function RainGauge(){
