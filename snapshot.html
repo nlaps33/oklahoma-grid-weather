@@ -303,10 +303,10 @@ body.mapfs-on{overflow:hidden}
 .tvbar{display:flex;align-items:center;gap:12px;background:rgba(14,16,22,.92);border-radius:14px;padding:10px 14px;margin:8px 0}
 .tvsrc{display:block;font-size:10px;font-weight:600;opacity:.65;letter-spacing:.04em;text-transform:uppercase}.tvplay{width:40px;height:40px;border-radius:50%;border:0;background:none;cursor:pointer;flex:none}.tvplay svg{width:24px;height:24px;fill:#fff}
 .tvtl{flex:1;position:relative;padding-top:2px}.tvtime{text-align:center;color:#fff;font-weight:700;font-size:15px;margin-bottom:6px}
-.tvdots{display:flex;justify-content:space-between;align-items:center;position:relative;height:16px;margin-right:34px}
+.tvdots{display:flex;justify-content:space-between;align-items:center;position:relative;height:16px;margin:12px 8px 12px 4px}
 .tvdots i{width:5px;height:5px;border-radius:50%;background:#7d8694;cursor:pointer}.tvdots i.on{width:16px;height:16px;background:#4fb7f0;box-shadow:0 0 0 3px rgba(79,183,240,.25)}
-.tvnow{position:absolute;top:-1px;margin-left:6px;font-size:10px;color:#4fb7f0;font-weight:800}
-.tvtl input{position:absolute;left:-10px;top:12px;width:calc(100% - 14px);opacity:0;height:44px;cursor:grab;touch-action:none;margin:0;z-index:2}.tvdots i.on{width:5px;height:5px;box-shadow:none;background:#7d8694}.tvknob{position:absolute;top:-2px;width:20px;height:20px;margin-left:-10px;border-radius:50%;background:#4fb7f0;box-shadow:0 0 0 4px rgba(79,183,240,.28),0 2px 6px rgba(0,0,0,.5);pointer-events:none;z-index:1}
+.tvnow{position:absolute;top:15px;transform:translateX(-50%);font-size:10px;color:#4fb7f0;font-weight:800}.tvfutbar{position:absolute;right:0;top:6px;height:4px;border-radius:2px;background:linear-gradient(90deg,rgba(255,176,46,.85),rgba(255,176,46,.35));pointer-events:none}.tvfutl{position:absolute;top:-13px;margin-left:8px;font-size:9.5px;letter-spacing:.06em;color:#ffb02e;font-weight:800}.tvdots i.f{background:#ffb02e;opacity:.75}.tvknob.fut{background:#ffb02e;box-shadow:0 0 0 4px rgba(255,176,46,.3),0 2px 6px rgba(0,0,0,.5)}.tvtime.fut{color:#ffd28a}
+.tvtl input{position:absolute;left:-6px;top:18px;width:calc(100% + 2px);opacity:0;height:44px;cursor:grab;touch-action:none;margin:0;z-index:2}.tvdots i.on{width:5px;height:5px;box-shadow:none;background:#7d8694}.tvknob{position:absolute;top:-2px;width:20px;height:20px;margin-left:-10px;border-radius:50%;background:#4fb7f0;box-shadow:0 0 0 4px rgba(79,183,240,.28),0 2px 6px rgba(0,0,0,.5);pointer-events:none;z-index:1}
 .scrub .trk .bar{background:radial-gradient(circle,#7d8694 1.4px,transparent 1.6px) 0 50%/12px 6px repeat-x!important;height:6px!important}
 .scrub .knob{background:#4fb7f0!important;box-shadow:0 0 0 4px rgba(79,183,240,.25)!important;border:0!important}
 </style>
@@ -470,7 +470,7 @@ function MapView({setLayers,h,sel,setSel,layers,assetRisk,prod='off',fm=15,desk=
       const [x,y]=P(cx,cy);if(x>20&&x<w-20&&y>14&&y<H-10){g.fillStyle='rgba(210,215,225,.38)';g.fillText(name.toUpperCase()+' CO.',x,y)}});
     // precip layer (cached, smooth-upsampled)
     const lyr=LIVE&&prod!=='off'&&prod!=='tv'?rLayer(prod,fm):null;
-    if(LIVE&&prod==='tv'&&layers.wx){drawTv(g,P,BOX,tv,fp)}
+    if(LIVE&&prod==='tv'&&layers.wx){drawTv(g,P,BOX,tv,fp,()=>setTtick(v=>v+1))}
     else if(lyr&&layers.wx){const z=clamp(Math.round(Math.log2(360*w*k/(256*(BOX.e-BOX.w)))),5,10);g.save();drawTiles(g,P,BOX,lyr,z,()=>setTtick(v=>v+1),prod==='mrms'?.7:.85);g.restore()}
     else if(layers.wx){let img,bx0,by0,bx1,by1;
       if(isRad&&RZ){const f=Math.round(clamp((h-RAD0)/RADSTEP,0,NF-1));
@@ -861,15 +861,34 @@ async function rvField(fr,B){const z=7,key=fr.path+'|'+[B.w,B.s,B.e,B.n].map(v=>
       const im=await new Promise((res,rej)=>{const m=new Image();m.crossOrigin='anonymous';m.onload=()=>res(m);m.onerror=rej;m.src=`${fr.host}${fr.path}/${T}/${z}/${x}/${y}/2/1_0.png`});g.drawImage(im,Math.round((x-x0)*T),Math.round((y-y0)*T),T,T)})));
     const d=g.getImageData(0,0,W,H).data,f=new Float32Array(W*H);for(let i=0;i<W*H;i++)f[i]=ub2dbz(d[i*4],d[i*4+1],d[i*4+2],d[i*4+3]);
     return {W,H,f:blurF(f,W,H,1)}})();RVF.set(key,pr);pr.catch(()=>RVF.delete(key));return pr}
+const IEMJ=fm=>`https://mesonet.agron.iastate.edu/data/gis/images/4326/hrrr/refd_${String(fm).padStart(4,'0')}.json`;
+const probeTile=(layer,B)=>new Promise(res=>{const z=6,[x,y]=tileXY((B.w+B.e)/2,(B.n+B.s)/2,z);const im=new Image();im.onload=()=>res(true);im.onerror=()=>res(false);im.src=LX.tile(layer,z,Math.floor(x),Math.floor(y))});
+async function hrrrFrames(B){const j0=await (await fetch(IEMJ(0),{cache:'no-store'})).json();const I0=Date.parse(j0.model_init_utc);if(!I0)throw new Error('no HRRR init');
+  const now=Date.now(),offs=[15,30,45,60,90,120,180,240,300,360,480,600,720,900,1080,1260,1440,1620,1800,2100,2400,2700];let Ie=null;const out=[];
+  for(const o of offs){const v=Math.ceil((now+o*60000)/900000)*900000;let I=I0,fm=Math.round((v-I0)/900000)*15;
+    if(fm>1080){if(Ie===null){try{const je=await (await fetch(IEMJ(1440),{cache:'no-store'})).json();Ie=Date.parse(je.model_init_utc)||0}catch(e){Ie=0}}if(!Ie)break;I=Ie;fm=Math.round((v-Ie)/3600000)*60}
+    if(fm<15||fm>2880)continue;const last=out[out.length-1];if(last&&last.I===I&&last.fm>=fm)continue;
+    out.push({fm,I,time:Math.round((I+fm*60000)/1000),layer:'hrrr::REFD-F'+String(fm).padStart(4,'0')+'-0'})}
+  const ok=await Promise.all(out.map(f=>f.fm>1080?probeTile(f.layer,B):true));const fut=[];for(let i=0;i<out.length;i++){if(!ok[i])break;fut.push(out[i])}return fut}
 const TVC=document.createElement('canvas');
 function useTv(B,on){const [st,setSt]=useState({fields:[],times:[]});
-  useEffect(()=>{if(!on)return;let off=false;const load=async()=>{try{const fr=await nwsFrames(B);const fs=[];for(const f of fr){fs.push(await nwsField(f,B))}if(!off)setSt({fields:fs,times:fr.map(f=>f.time),src:nwsLayer(B)[2]})}catch(e){window.__TVE=String(e);
-      try{const fr=await rvFrames();const fs=await Promise.all(fr.map(f=>rvField(f,B)));fs.forEach(A=>{if(!A.cv)A.cv=tvBake(A,3)});if(!off)setSt({fields:fs,times:fr.map(f=>f.time),src:'RainViewer'})}catch(e2){if(!off)setSt(s=>({...s,err:String(e2)}))}}};
-    load();const id=setInterval(load,300000);return ()=>{off=true;clearInterval(id)}},[on,B.w.toFixed(3),B.n.toFixed(3)]);return st}
-function drawTv(g,P,B,tv,fp){if(!tv||!tv.fields.length)return false;const n=tv.fields.length,i=Math.min(n-1,Math.floor(fp)),u=fp-i,A=tv.fields[i],Bf=i<n-1&&u>.001?tv.fields[i+1]:null;
+  useEffect(()=>{if(!on)return;let off=false;const load=async()=>{try{const fr=await nwsFrames(B);const fs=[];for(const f of fr){fs.push(await nwsField(f,B))}if(!off)setSt(s=>({...s,fields:fs,times:fr.map(f=>f.time),src:nwsLayer(B)[2]}))}catch(e){window.__TVE=String(e);
+      try{const fr=await rvFrames();const fs=await Promise.all(fr.map(f=>rvField(f,B)));fs.forEach(A=>{if(!A.cv)A.cv=tvBake(A,3)});if(!off)setSt(s=>({...s,fields:fs,times:fr.map(f=>f.time),src:'RainViewer'}))}catch(e2){if(!off)setSt(s=>({...s,err:String(e2)}))}}};
+    load();const id=setInterval(load,300000);return ()=>{off=true;clearInterval(id)}},[on,B.w.toFixed(3),B.n.toFixed(3)]);
+  useEffect(()=>{if(!on)return;let off=false;const load=async()=>{try{const f=await hrrrFrames(B);if(!off)setSt(s=>({...s,fut:f}))}catch(e){window.__FUE=String(e)}};load();const id=setInterval(load,900000);return ()=>{off=true;clearInterval(id)}},[on,B.w.toFixed(3),B.n.toFixed(3)]);return st}
+function drawTv(g,P,B,tv,fp,onl){if(!tv||!tv.fields.length)return false;const n=tv.fields.length,fut=tv.fut||[],m=fut.length;
+  if(m){const [ax,ay]=P(B.w,B.n),[bx,by]=P(B.e,B.s),z=clamp(Math.round(Math.log2(360*(bx-ax)/(256*(B.e-B.w)))),5,8),cb=onl||(()=>{});
+    if(fp>n-1+1e-3){const j=Math.min(m-1,fp-n),j0=Math.floor(j),u=j-j0;g.save();
+      if(j0<0){drawTv(g,P,B,tv,n-1);g.globalAlpha=1;drawTiles(g,P,B,fut[0].layer,z,cb,.82*(u))}
+      else{drawTiles(g,P,B,fut[j0].layer,z,cb,.82*(j0+1<m&&u>.001?1-u:1));if(j0+1<m&&u>.001)drawTiles(g,P,B,fut[j0+1].layer,z,cb,.82*u)}
+      g.restore();return true}
+    fut.forEach(f=>drawTiles(g,P,B,f.layer,z,cb,0))}
+  const i=Math.min(n-1,Math.floor(fp)),u=fp-i,A=tv.fields[i],Bf=i<n-1&&u>.001?tv.fields[i+1]:null;
   const [ax,ay]=P(B.w,B.n),[bx,by]=P(B.e,B.s);g.save();g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';const cA=A.cv||tvBake(A,3);
   if(Bf&&Bf.cv){g.globalAlpha=.94*(1-u);g.drawImage(cA,ax,ay,bx-ax,by-ay);g.globalAlpha=.94*u;g.drawImage(Bf.cv,ax,ay,bx-ax,by-ay)}else{g.globalAlpha=.94;g.drawImage(cA,ax,ay,bx-ax,by-ay)}g.restore();return true}
-const tvTime=(tv,fp)=>tv&&tv.times.length?new Date(tv.times[Math.min(tv.times.length-1,Math.round(fp))]*1000).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}):'';
+const tvTime=(tv,fp)=>{if(!tv||!tv.times.length)return '';const n=tv.times.length,fut=tv.fut||[];const fmt1=(t,wd)=>new Date(t*1000).toLocaleString('en-US',wd?{weekday:'short',hour:'numeric',minute:'2-digit'}:{hour:'numeric',minute:'2-digit'});
+  if(fut.length&&fp>n-1+.5){const f=fut[Math.min(fut.length-1,Math.round(fp-n))];const hrs=(f.time*1000-Date.now())/3600000;return fmt1(f.time,hrs>6)+' · +'+(hrs<1?Math.max(15,Math.round(hrs*60/15)*15)+' min':(Math.round(hrs*2)/2)+' h')}
+  return fmt1(tv.times[Math.min(n-1,Math.round(fp))],false)+(Math.round(fp)>=n-1?' · NOW':'')};
 /* render frame position fp (fractional = cross-fade) into a canvas aligned to box B */
 function tvRender(A,Bf,u,U){const W=A.W,H=A.H,cw=Math.round(W*U),ch=Math.round(H*U);TVC.width=cw;TVC.height=ch;const x2=TVC.getContext('2d'),id=x2.createImageData(cw,ch),dd=id.data;
   const v=(i,j)=>{i=clamp(i,0,W-1);j=clamp(j,0,H-1);const k=j*W+i;return Bf?A.f[k]*(1-u)+Bf.f[k]*u:A.f[k]};
@@ -970,10 +989,10 @@ function drawLiveOverlays(g,P,w,H,desk,ov){if(!LIVE||!desk)return;
     g.font='700 10px system-ui';g.fillStyle='#fff';g.shadowColor='#000';g.shadowBlur=4;g.textAlign='left';g.fillText((r.type.split(' ')[0])+(r.mag?' '+r.mag:''),x+8,y+3);g.restore()});
   if(ov.cells&&desk.cells)desk.cells.forEach(c=>{const [x,y]=P(c.lon,c.lat);if(x<-20||y<-20||x>w+20||y>H+20)return;const [la2,lo2]=cellPath(c,60),[x2,y2]=P(lo2,la2);
     const col=c.tvs?'#ff2d55':c.meso?'#ffb02e':c.max_size>=1?'#7cc7ff':'#ffffff';const big=c.tvs||c.meso||c.max_size>=1||c.max_dbz>=55;if(!big)return;drawCell(g,x,y,c.sknt>0&&big?x2:x,c.sknt>0&&big?y2:y,col,c.id.split('-')[1]+(c.max_size>0?' '+fmt(c.max_size,2)+'"':'')+(c.tvs?' TVS':c.meso?' MESO':''),c.tvs||c.meso?'diamond':'circle')})}
-function LiveRadarBar({prod,setProd,fm,setFm,ov,setOv,tv,fp=0,setFp,tvPlay,setTvPlay}){if(!LIVE)return null;const n=tv&&tv.fields?tv.fields.length:0;
-  return html`<div class="liveradar">${prod==='tv'&&html`<div class="tvbar"><button class="tvplay" onClick=${()=>{if(!tvPlay&&n&&fp>=n-1.01)setFp(0);setTvPlay(p=>!p)}} aria-label=${tvPlay?'Pause loop':'Play loop'}>${tvPlay?html`<svg viewBox="0 0 16 16"><rect x="3" y="2" width="3.5" height="12"/><rect x="9.5" y="2" width="3.5" height="12"/></svg>`:html`<svg viewBox="0 0 16 16"><path d="M4 2l10 6-10 6z"/></svg>`}</button>
-     <div class="tvtl"><div class="tvtime">${n?tvTime(tv,fp)+(Math.round(fp)>=n-1?' · NOW':''):'Loading HD radar…'}${tv&&tv.src?html`<small class="tvsrc">${tv.src}</small>`:null}</div><div class="tvdots">${[...Array(n||10)].map((_,i)=>html`<i key=${i} class=${i===Math.round(fp)?'on':''} onClick=${()=>{setTvPlay(false);setFp(i)}}></i>`)}<b class="tvnow" style=${{left:'100%'}}>NOW</b><span class="tvknob" style=${{left:((n>1?fp/(n-1):1)*100)+'%'}}></span></div>
-       <input type="range" min="0" max=${Math.max(0,n-1)} step="0.01" value=${fp} onInput=${e=>{setTvPlay(false);setFp(+e.target.value)}} onPointerDown=${()=>setTvPlay(false)} aria-label="Radar time: slide to scrub"/></div></div>`}<div class="layers"><span class="lrl">Live radar</span>${RPROD.map(([k,l])=>html`<button key=${k} class=${'chip'+(prod===k?' on':'')} onClick=${()=>setProd(k)}>${l}</button>`)}</div>
+function LiveRadarBar({prod,setProd,fm,setFm,ov,setOv,tv,fp=0,setFp,tvPlay,setTvPlay}){if(!LIVE)return null;const n=tv&&tv.fields?tv.fields.length:0,m=tv&&tv.fut?tv.fut.length:0,N=n+m,isF=m&&fp>n-1+.5,nowP=N>1?(n-1)/(N-1)*100:100;
+  return html`<div class="liveradar">${prod==='tv'&&html`<div class="tvbar"><button class="tvplay" onClick=${()=>{if(!tvPlay&&n&&(Math.abs(fp-(n-1))<.01||fp>=N-1.01))setFp(0);setTvPlay(p=>!p)}} aria-label=${tvPlay?'Pause loop':'Play loop'}>${tvPlay?html`<svg viewBox="0 0 16 16"><rect x="3" y="2" width="3.5" height="12"/><rect x="9.5" y="2" width="3.5" height="12"/></svg>`:html`<svg viewBox="0 0 16 16"><path d="M4 2l10 6-10 6z"/></svg>`}</button>
+     <div class="tvtl"><div class=${'tvtime'+(isF?' fut':'')}>${n?tvTime(tv,fp):'Loading HD radar…'}${isF?html`<small class="tvsrc">FUTURE · HRRR model forecast</small>`:tv&&tv.src?html`<small class="tvsrc">${tv.src}</small>`:null}</div><div class="tvdots">${m?html`<span class="tvfutbar" style=${{left:nowP+'%'}}></span><b class="tvfutl" style=${{left:nowP+'%'}}>FUTURE ›</b>`:null}${[...Array(N||10)].map((_,i)=>html`<i key=${i} class=${i>=n?'f':''} onClick=${()=>{setTvPlay(false);setFp(i)}}></i>`)}<b class="tvnow" style=${{left:nowP+'%'}}>NOW</b><span class=${'tvknob'+(isF?' fut':'')} style=${{left:((N>1?fp/(N-1):1)*100)+'%'}}></span></div>
+       <input type="range" min="0" max=${Math.max(0,N-1)} step="0.01" value=${fp} onInput=${e=>{setTvPlay(false);setFp(+e.target.value)}} onPointerDown=${()=>setTvPlay(false)} aria-label="Radar time: slide to scrub"/></div></div>`}<div class="layers"><span class="lrl">Live radar</span>${RPROD.map(([k,l])=>html`<button key=${k} class=${'chip'+(prod===k?' on':'')} onClick=${()=>setProd(k)}>${l}</button>`)}</div>
    ${prod==='hrrr'&&html`<div class="hrrrs"><span>HRRR +${fm} min</span><input type="range" min="15" max="240" step="15" value=${fm} onInput=${e=>setFm(+e.target.value)} aria-label="HRRR forecast minutes"/></div>`}
    <div class="layers"><span class="lrl">Overlays</span>${[['cells','Storm cells + hail'],['lsr','Storm reports'],['spc','SPC Day 1']].map(([k,l])=>html`<button key=${k} class=${'chip'+(ov[k]?' on':'')} onClick=${()=>setOv(o=>({...o,[k]:!o[k]}))}>${l}</button>`)}</div></div>`}
 
@@ -1157,7 +1176,7 @@ function RemoteMap({zone,win,setWin,prod='off',fm=15,desk=null,ov={},r:rIn,tv=nu
     g.strokeStyle='rgba(124,199,255,.07)';g.lineWidth=1;for(let lo=Math.ceil(B.w*10)/10;lo<B.e;lo+=.1){const [x]=P(lo,zone.lat);g.beginPath();g.moveTo(x,0);g.lineTo(x,H);g.stroke()}for(let la=Math.ceil(B.s*10)/10;la<B.n;la+=.1){const [,y]=P(zone.lon,la);g.beginPath();g.moveTo(0,y);g.lineTo(w,y);g.stroke()}
     if(live){for(const T of tiles.current.values()){if(!T.im.complete||!T.im.naturalWidth)continue;if(T.t==='mrms'&&prod!=='off'&&prod!=='mrms')continue;const n=2**T.z,lon0=T.x/n*360-180,lon1=(T.x+1)/n*360-180,lat=yy=>Math.atan(Math.sinh(Math.PI*(1-2*yy/n)))*180/Math.PI;
       const [ax,ay]=P(lon0,lat(T.y)),[bx,by]=P(lon1,lat(T.y+1));g.globalAlpha=T.t==='mrms'?.75:1;if(T.t==='esri')g.filter='saturate(.8) brightness(.66)';g.drawImage(T.im,ax,ay,bx-ax,by-ay);g.filter='none';g.globalAlpha=1}}
-    if(live&&prod==='tv'){drawTv(g,P,B,tv,fp)}
+    if(live&&prod==='tv'){drawTv(g,P,B,tv,fp,()=>setTick(v=>v+1))}
     else if(live&&prod!=='off'&&prod!=='mrms'){const z=clamp(Math.round(Math.log2(360*w/(256*(B.e-B.w)))),5,10);drawTiles(g,P,B,rLayer(prod,fm),z,()=>setTick(v=>v+1),.85)}
     if(live){const zr=clamp(Math.round(Math.log2(360*w/(256*(B.e-B.w)))),5,11);drawTiles(g,P,B,'trn',zr,()=>setTick(v=>v+1),.85);drawTiles(g,P,B,'dkr',zr,()=>setTick(v=>v+1),1);(zd_alerts.current||[]).forEach(wr=>{g.save();g.beginPath();wr.ring.forEach((p,i)=>{const [x,y]=P(p[0],p[1]);i?g.lineTo(x,y):g.moveTo(x,y)});g.closePath();g.lineWidth=2;g.strokeStyle=wr.tor?'#ff3b4e':'#ffb02e';g.stroke();g.restore()});drawLiveOverlays(g,P,w,H,desk,ov)}
     else if(field){const {G,GHh,out}=field,cv=document.createElement('canvas');cv.width=G;cv.height=GHh;const x2=cv.getContext('2d'),id=x2.createImageData(G,GHh);
@@ -1241,8 +1260,8 @@ function App(){
   const [places,setPlacesRaw]=useState(loadPlaces);const setPlaces=p=>{setPlacesRaw(p);savePlaces(p)};
   const [alab,setAlab]=useState(''),[apl,setApl]=useState(null),[zone,setZone]=useState(null),[rwin,setRwin]=useState('h24');const zd=useZoneData(zone||(ready&&LIVE?HOMEZ:null));const [prod,setProd]=useState('tv'),[fp,setFp]=useState(0),[tvPlay,setTvPlay]=useState(false),[fm,setFm]=useState(15),[ov,setOv]=useState({cells:true,lsr:true,spc:false});const desk=useLiveDesk(zone,zd);const tvB=zone?{w:zone.lon-(BOX.e-BOX.w)/2,e:zone.lon+(BOX.e-BOX.w)/2,s:zone.lat-(BOX.n-BOX.s)/2,n:zone.lat+(BOX.n-BOX.s)/2}:BOX;const tv=useTv(tvB,ready&&LIVE&&prod==='tv');
   const tvFollow=useRef(true);useEffect(()=>{const n=tv.fields.length;if(n&&!tvPlay&&tvFollow.current)setFp(n-1)},[tv.times&&tv.times.join(),tvPlay]);
-  useEffect(()=>{tvFollow.current=fp>=tv.fields.length-1.01},[fp]);
-  useEffect(()=>{if(!tvPlay||prod!=='tv'||!tv.fields.length)return;let hold=0;const n=tv.fields.length;const id=setInterval(()=>{setFp(v=>{if(v>=n-1){if(++hold<14)return v;hold=0;return 0}return Math.min(n-1,+(v+.125).toFixed(3))})},90);return ()=>clearInterval(id)},[tvPlay,prod,tv.fields.length]);const zr=useRain(zone?zone.lat:LA,zone?zone.lon:LO,zone?zone.name:'Bradley, OK');const remote=!!zone;const [answer,setAnswer]=useState(''),[busy,setBusy]=useState(false),[chips,setChips]=useState([]);const capRef=useRef({});
+  useEffect(()=>{if(tv.fields.length)tvFollow.current=Math.abs(fp-(tv.fields.length-1))<.01},[fp]);
+  useEffect(()=>{if(!tvPlay||prod!=='tv'||!tv.fields.length)return;let hold=0;const n=tv.fields.length+((tv.fut||[]).length);const id=setInterval(()=>{setFp(v=>{if(v>=n-1){if(++hold<14)return v;hold=0;return 0}return Math.min(n-1,+(v+.125).toFixed(3))})},90);return ()=>clearInterval(id)},[tvPlay,prod,tv.fields.length,(tv.fut||[]).length]);const zr=useRain(zone?zone.lat:LA,zone?zone.lon:LO,zone?zone.name:'Bradley, OK');const remote=!!zone;const [answer,setAnswer]=useState(''),[busy,setBusy]=useState(false),[chips,setChips]=useState([]);const capRef=useRef({});
   const [caps,setCaps]=useState({sample:false,tts:false,mic:false}),[live,setLive]=useState(false),[speakOn,setSpeakOn]=useState(false);
   const [grid,setGrid]=useState(()=>{try{return localStorage.getItem('okgw-grid')==='1'}catch(e){return false}});GRIDON=grid;
   const [layers,setLayers]=useState(()=>({sat:true,wx:true,lines:GRIDON,gas:GRIDON,mes:true}));
