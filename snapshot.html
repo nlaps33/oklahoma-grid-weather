@@ -796,10 +796,10 @@ const rLayer=(p,fm)=>p==='n0b'?'ridge::TLX-N0B-0':p==='n0s'?'ridge::TLX-N0S-0':p
 function ub2dbz(r,g,b,a){if(a<25)return 0;
   if(b>g&&r<160)return 20+clamp((229-(g+b)/2)/142)*18;
   if(r>200&&b<60){if(g>=100)return 40+clamp((238-g)/109)*8;return 49+clamp((68-g)/68)*3+clamp((255-r)/60)*3}
-  if(r>110&&g<45&&b<45)return 54+clamp((217-r)/100)*4;
+  if(r>=60&&g<45&&b<45)return 54+clamp((217-r)/124)*8;
   if(r>180&&b>150&&g<235)return 60+clamp((200-g)/200)*10;
   if(r>228&&g>228&&b>228)return 72;
-  if(r>130&&g>120&&b<175)return 7+clamp((a-100)/100)*11;return 15}
+  if(Math.abs(r-g)<30&&b<=r+5)return 6+clamp((a-25)/165)*11;return 15}
 const RVF=new Map();let RVMETA=null;
 async function rvFrames(){const j=await WDP._jsonFresh(LIVE_EP.rainviewer,9000,60000);RVMETA=j;return j.radar.past.map(p=>({time:p.time,path:p.path,host:j.host}))}
 async function rvField(fr,B){const z=7,key=fr.path+'|'+[B.w,B.s,B.e,B.n].map(v=>v.toFixed(2)).join(',');if(RVF.has(key))return RVF.get(key);
