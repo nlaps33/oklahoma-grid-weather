@@ -751,7 +751,7 @@ function fcWindow(s,nowL){s=s.toLowerCase();const H=3600000,D=24*H,day0=Math.flo
   let base=null,lab='';
   if(/tomorrow/.test(s)){const early=(nowL-day0)<5*H;base=early?day0:day0+D;lab=(early?'later today':'tomorrow')+' ('+dname(base)+')'}
   else{for(let i=0;i<7;i++){if(new RegExp('\\b'+DAYS[i]).test(s)){let d=day0;while(new Date(d).getUTCDay()!==i)d+=D;base=d;lab=d===day0?'today':dname(d);break}}}
-  if(base==null&&/tonight/.test(s))return [Math.max(nowL,day0+18*H),day0+D+6*H,'tonight'];
+  if(base==null&&/tonight/.test(s))return (nowL-day0)<5*H?[nowL,day0+7*H,'rest of tonight']:[Math.max(nowL,day0+18*H),day0+D+6*H,'tonight'];
   if(base==null&&/(today|this afternoon|this morning|this evening)/.test(s))base=day0,lab='today';
   if(base==null&&/weekend/.test(s)){let d=day0;while(new Date(d).getUTCDay()!==6)d+=D;if(new Date(day0).getUTCDay()===0)d=day0-D;return [Math.max(nowL,d),d+2*D,'this weekend']}
   if(base==null)return [nowL,nowL+24*H,'next 24 hours'];
