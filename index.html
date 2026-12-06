@@ -18,7 +18,7 @@
 
 
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Oklahoma Grid & Weather — AI Live Forecast</title>
+<title>Oklahoma Live Weather — Radar & Rainfall</title>
 <script src="https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.production.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/htm@3.1.1/dist/htm.umd.js"></script>
@@ -313,7 +313,7 @@ body.mapfs-on{overflow:hidden}
 .tvleg .lgk{font-size:9.5px;font-weight:700;letter-spacing:.08em;color:#c9d1dc}.tvleg .lgbar{display:inline-block;width:150px;height:8px;border-radius:4px}
 .tvleg .lgk.r{margin-right:8px}.tvleg .lgx{font-size:10px;color:#c9d1dc}
 .tvbar{display:flex;align-items:center;gap:12px;background:rgba(14,16,22,.92);border-radius:14px;padding:10px 14px;margin:8px 0}
-.tvplay{width:40px;height:40px;border-radius:50%;border:0;background:none;cursor:pointer;flex:none}.tvplay svg{width:24px;height:24px;fill:#fff}
+.tvsrc{display:block;font-size:10px;font-weight:600;opacity:.65;letter-spacing:.04em;text-transform:uppercase}.tvplay{width:40px;height:40px;border-radius:50%;border:0;background:none;cursor:pointer;flex:none}.tvplay svg{width:24px;height:24px;fill:#fff}
 .tvtl{flex:1;position:relative;padding-top:2px}.tvtime{text-align:center;color:#fff;font-weight:700;font-size:15px;margin-bottom:6px}
 .tvdots{display:flex;justify-content:space-between;align-items:center;position:relative;height:16px;margin-right:34px}
 .tvdots i{width:5px;height:5px;border-radius:50%;background:#7d8694;cursor:pointer}.tvdots i.on{width:16px;height:16px;background:#4fb7f0;box-shadow:0 0 0 3px rgba(79,183,240,.25)}
@@ -423,7 +423,7 @@ D.mes.forEach(m=>INDEX.push({type:'Mesonet',key:'mes:'+m.id,label:m.name+' Meson
 function search(q){q=q.toLowerCase().replace(/[?.,!]/g,' ').trim();if(!q)return [];
   const words=q.split(/\s+/).filter(w=>w.length>1&&!['the','at','in','on','for','near','what','is','how','much','rain','show','me','will','of','and','to','a','line','kv'].includes(w));
   const kvw=(q.match(/\b(138|69)\b/)||[])[1];
-  return INDEX.map(it=>{const T=(it.label+' '+it.terms).toLowerCase();let sc=0;
+  return INDEX.filter(it=>GRIDON||!(it.seg||it.node||it.plant||it.comp)).map(it=>{const T=(it.label+' '+it.terms).toLowerCase();let sc=0;
       if(T.startsWith(q))sc+=6;if(it.label.toLowerCase().includes(q))sc+=5;
       for(const w of words)if(T.includes(w))sc+=w.length>3?2:1;
       if(kvw&&it.seg&&String(it.seg.kv)===kvw)sc+=1;if(kvw&&!it.seg&&!words.length)sc=0;
@@ -538,14 +538,14 @@ function MapView({setLayers,h,sel,setSel,layers,assetRisk,prod='off',fm=15,desk=
         const dx=e.clientX-d.start.x,dy=e.clientY-d.start.y;if(Math.hypot(dx,dy)>4){d.moved=true;const v=d.start.v;setView(clampV({k:v.k,fx:v.fx-dx/v.k/w,fy:v.fy-dy/v.k/w}))}}}
       onPointerUp=${e=>{drag.current.pts.delete(e.pointerId);if(!drag.current.pts.size)drag.current.start=null}} onPointerCancel=${e=>{drag.current.pts.delete(e.pointerId);drag.current.start=null}}></canvas>
     <div class="zoom"><button onClick=${()=>zoomAt(1.5,w/2,H/2)} aria-label="Zoom in">+</button><button onClick=${()=>zoomAt(1/1.5,w/2,H/2)} aria-label="Zoom out">−</button><button onClick=${()=>setView({k:1,fx:0,fy:0})} aria-label="Reset view" style=${{fontSize:'13px'}}>⤢</button><button onClick=${()=>setView(clampV({k:3,fx:(((LO-BOX.w)/(BOX.e-BOX.w))-1/6),fy:((mercY(BOX.n)-mercY(LA))/(mercY(BOX.n)-mercY(BOX.s))*H/w-H/w/6)}))} aria-label="Zoom to Bradley" style=${{fontSize:'12px'}}>◎</button></div>
-    <div class="attr">${layers.sat?'Imagery © Esri, Maxar, Earthstar Geographics':'Map © Esri, HERE, Garmin, OpenStreetMap contributors'} · Radar ${LIVE?'RainViewer, NOAA':'NOAA NEXRAD'}</div>
+    <div class="attr">${layers.sat?'Imagery © Esri, Maxar, Earthstar Geographics':'Map © Esri, HERE, Garmin, OpenStreetMap contributors'} · Radar ${LIVE?'NOAA NWS NEXRAD':'NOAA NEXRAD'}</div>
     <div class="fabs">${setLayers&&html`<button class=${'fab'+(layers.sat?' on':'')} onClick=${()=>setLayers(l=>({...l,sat:!l.sat}))} aria-label="Toggle satellite or street map" title="Satellite / street map"><svg viewBox="0 0 24 24"><path d="M12 3 2 8l10 5 10-5-10-5Zm-7.5 8.6L2 13l10 5 10-5-2.5-1.4L12 15.3l-7.5-3.7Zm0 5L2 18l10 5 10-5-2.5-1.4L12 20.3l-7.5-3.7Z"/></svg></button>
       <button class=${'fab'+(layers.wx?' on':'')} onClick=${()=>setLayers(l=>({...l,wx:!l.wx}))} aria-label="Toggle radar" title="Radar"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="2.2"/><path d="M12 5a7 7 0 0 1 7 7h-2a5 5 0 0 0-5-5V5Zm0-4a11 11 0 0 1 11 11h-2a9 9 0 0 0-9-9V1Z"/></svg></button>
-      <button class=${'fab'+(layers.lines?' on':'')} onClick=${()=>setLayers(l=>({...l,lines:!l.lines}))} aria-label="Toggle transmission lines" title="Grid lines"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z"/></svg></button>
+      ${GRIDON&&html`<button class=${'fab'+(layers.lines?' on':'')} onClick=${()=>setLayers(l=>({...l,lines:!l.lines}))} aria-label="Toggle transmission lines" title="Grid lines"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z"/></svg></button>`}
       <button class="fab" onClick=${()=>setFs(v=>!v)} aria-label=${fs?'Exit full screen':'Full screen map'} title="Full screen"><svg viewBox="0 0 24 24"><path d=${fs?'M9 3v6H3V7h4V3h2Zm6 0h2v4h4v2h-6V3ZM3 15h6v6H7v-4H3v-2Zm12 0h6v2h-4v4h-2v-6Z':'M3 3h7v2H5v5H3V3Zm11 0h7v7h-2V5h-5V3ZM3 14h2v5h5v2H3v-7Zm16 0h2v7h-7v-2h5v-5Z'}/></svg></button>`}</div>
     <div class="badge">${LIVE&&prod!=='off'&&layers.wx?html`<span class="pill rad">LIVE · ${RPROD.find(x=>x[0]===prod)[1]}${prod==='hrrr'?' +'+fm+' min':''}</span>`:isRad?html`<span class="pill rad">KTLX-area radar mosaic</span>`:h>0?html`<span class="pill">+${Math.round(h)}h predictive model QPF</span>`:html`<span class="pill past">${Math.round(h)}h model hindcast</span>`}</div>
     <div class="badge r"><b>20 mi</b> ring · Bradley</div>
-    <div class="legend tvleg"><span class="lgk">RAIN</span><span class="lgk">LIGHT</span><span class="lgbar" style=${{background:LEGBG}}></span><span class="lgk r">HEAVY</span><span class="lgx"><i style=${{background:'rgba(225,232,242,.9)'}}></i>138 kV</span><span class="lgx"><i style=${{background:'#3d8bff',height:'8px',width:'8px'}}></i>gas plant</span></div>
+    <div class="legend tvleg"><span class="lgk">RAIN</span><span class="lgk">LIGHT</span><span class="lgbar" style=${{background:LEGBG}}></span><span class="lgk r">HEAVY</span>${GRIDON&&html`<span class="lgx"><i style=${{background:'rgba(225,232,242,.9)'}}></i>138 kV</span><span class="lgx"><i style=${{background:'#3d8bff',height:'8px',width:'8px'}}></i>gas plant</span>`}</div>
   </div>`}
 
 /* ---------- charts ---------- */
@@ -573,17 +573,17 @@ function RiskChart({S,h,setH}){
   const pick=e=>{const r=ref.current.getBoundingClientRect();const i=((e.clientX-r.left)/r.width*W-pad[0])/(W-pad[0]-pad[1])*48;setH(Math.round(clamp(i,0,48)))};
   const area='M'+x(0)+','+y(0)+F.map((s,i)=>'L'+x(i)+','+y(s.risk)).join('')+'L'+x(48)+','+y(0)+'Z';
   const smooth=F.map((s,i)=>{const a=F.slice(Math.max(0,i-2),i+3);return a.reduce((p,c)=>p+c.risk,0)/a.length});
-  return html`<svg class="chart" viewBox="0 0 ${W} ${H}" ref=${ref} onClick=${pick} role="img" aria-label="Grid impact risk and 138 kV line stress for the next 48 hours">
+  return html`<svg class="chart" viewBox="0 0 ${W} ${H}" ref=${ref} onClick=${pick} role="img" aria-label=${GRIDON?"Grid impact risk and 138 kV line stress for the next 48 hours":"Storm risk for the next 48 hours"}>
     <defs><linearGradient id="gR" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#ff3d6a" stop-opacity=".55"/><stop offset=".6" stop-color="#ff9d2e" stop-opacity=".25"/><stop offset="1" stop-color="#3ee08f" stop-opacity=".05"/></linearGradient></defs>
     <rect x=${pad[0]} y=${y(100)} width=${W-pad[0]-pad[1]} height=${y(50)-y(100)} fill="#ff3d6a10"/><text x=${W-pad[1]-4} y=${y(100)+12} text-anchor="end" fill="#ff8a8a">Risk Zone ≥ 50%</text>
     ${[0,25,50,75,100].map(v=>html`<g key=${v}><line x1=${pad[0]} x2=${W-pad[1]} y1=${y(v)} y2=${y(v)} stroke="#15233c"/><text x=${pad[0]-4} y=${y(v)+3} text-anchor="end">${v}</text></g>`)}
     <path d=${area} fill="url(#gR)"/><path d=${'M'+F.map((s,i)=>x(i)+','+y(s.risk)).join('L')} fill="none" stroke="#ff7a45" stroke-width="2"/>
-    <path d=${'M'+F.map((s,i)=>x(i)+','+y(s.stress)).join('L')} fill="none" stroke="#7cc7ff" stroke-width="1.8"/>
+    ${GRIDON&&html`<path d=${'M'+F.map((s,i)=>x(i)+','+y(s.stress)).join('L')} fill="none" stroke="#e8f2ff" stroke-width="1.8"/>`}
     <path d=${'M'+smooth.map((v,i)=>x(i)+','+y(v)).join('L')} fill="none" stroke="#7cc7ff" stroke-width="1.6" stroke-dasharray="5 4"/>
     ${h>=0&&h<=48&&html`<line x1=${x(h)} x2=${x(h)} y1=${y(100)} y2=${y(0)} stroke="#fff" stroke-opacity=".7"/>`}
     ${[0,12,24,36,48].map(k=>html`<text key=${k} x=${x(k)} y=${H-4} text-anchor="middle">${k?'+'+k+'h':'NOW'}</text>`)}
   </svg>
-  <div class="legend" style=${{position:'static',background:'none',border:0,padding:'4px 0 0'}}><span><i style=${{background:'#ff7a45'}}></i>Grid impact risk %</span><span><i style=${{background:'#e8f2ff'}}></i>138 kV line stress (gust loading)</span><span><i style=${{background:'#7cc7ff'}}></i>Predictive impact (5 h trend)</span></div>`}
+  <div class="legend" style=${{position:'static',background:'none',border:0,padding:'4px 0 0'}}><span><i style=${{background:'#ff7a45'}}></i>${GRIDON?'Grid impact risk %':'Storm risk %'}</span>${GRIDON&&html`<span><i style=${{background:'#e8f2ff'}}></i>138 kV line stress (gust loading)</span>`}<span><i style=${{background:'#7cc7ff'}}></i>5 h trend</span></div>`}
 
 /* ---------- AI + voice plumbing ---------- */
 let sample=null,tts=null,dict=null;
@@ -595,7 +595,7 @@ function summaryFor(it,S){const f=S.slice(NOW,NOW+49);const tot=f.reduce((a,s)=>
     now:{temp_f:Math.round(now.temp),rh_pct:Math.round(now.rh),wind_mph:Math.round(now.ws),gust_mph:Math.round(now.wg),wind_from:cardinal(now.dir),lightning_pct:Math.round(now.thu)}}}
 const seriesFor=it=>it.seg?lineSeries(it.seg):pointSeries(it.lat,it.lon);
 function localAnswer(it,S){const s=summaryFor(it,S);
-  return `${s.place}: about ${fmt(s.next48_rain_in)} in of rain in the next 48 hours (model)${s.nws_official_qpf_in!=null?`, NWS official ${fmt(s.nws_official_qpf_in)} in`:''}. Heaviest around ${s.peak_rain_time} at ${fmt(s.peak_rain_rate_in_hr)} in/hr. Storm severity ${s.storm_severity}. Grid impact risk peaks at ${s.peak_grid_impact_risk_pct}% ${s.peak_risk_time}; strongest gusts ${s.peak_gust_mph} mph ${s.peak_gust_time}.`}
+  return `${s.place}: about ${fmt(s.next48_rain_in)} in of rain in the next 48 hours (model)${s.nws_official_qpf_in!=null?`, NWS official ${fmt(s.nws_official_qpf_in)} in`:''}. Heaviest around ${s.peak_rain_time} at ${fmt(s.peak_rain_rate_in_hr)} in/hr. Storm severity ${s.storm_severity}. ${GRIDON?'Grid impact':'Storm'} risk peaks at ${s.peak_grid_impact_risk_pct}% ${s.peak_risk_time}; strongest gusts ${s.peak_gust_mph} mph ${s.peak_gust_time}.`}
 const TOOLS=[
  {name:'search_assets',description:'Search the Bradley, OK 20-mile zone: towns, 138 kV and 69 kV line segments (HIFLD id, owner, from/to), substations and line nodes, gas processing plants, compressor stations, Mesonet stations. Also selects the top hit on the map.',inputSchema:{type:'object',properties:{query:{type:'string'}},required:['query']},
   execute:({query})=>{const r=search(query);if(r[0])window.__select(r[0]);return r.slice(0,6).map(it=>({type:it.type,name:it.label,detail:it.sub,lat:+it.lat.toFixed(4),lon:+it.lon.toFixed(4),miles_from_bradley:+fmt(miles(LA,LO,it.lat,it.lon),1)}))}},
@@ -651,7 +651,7 @@ function inPoly(lon,lat,ring){let c=false;for(let i=0,j=ring.length-1;i<ring.len
 const fmtExp=e=>{const [H,M]=e.split(':').map(Number);return ((H%12)||12)+(M?':'+String(M).padStart(2,'0'):'')+(H<12?' AM':' PM')+' CST'};
 function warningsAt(lat,lon){return D.warns.filter(w=>inPoly(lon,lat,w.ring)).sort((a,b)=>b.tor-a.tor).map(w=>({type:w.tor?'Tornado Warning':'Severe Thunderstorm Warning',counties:w.area,until:fmtExp(w.exp)}))}
 function stormsNear(lat,lon,mi=40){return CELLS.map(c=>{const a=approach(c,lat,lon);const now=miles(lat,lon,c.lat,c.lon);
-   const inpath=[...D.towns.map(t=>['town',t.name,t.lat,t.lon]),...D.plants.map(p=>['gas plant',p.name,p.lat,p.lon]),...D.nodes.filter(n=>n.named).map(n=>['substation',n.name,n.lat,n.lon])]
+   const inpath=[...D.towns.map(t=>['town',t.name,t.lat,t.lon]),...(!GRIDON?[]:[...D.plants.map(p=>['gas plant',p.name,p.lat,p.lon]),...D.nodes.filter(n=>n.named).map(n=>['substation',n.name,n.lat,n.lon])])]
      .map(([k,n,la,lo])=>{const q=approach(c,la,lo);return {k,n,d:q.d,m:q.m}}).filter(x=>x.d<4&&x.m>0&&x.m<=60).sort((a,b)=>a.m-b.m).slice(0,5).map(x=>`${x.n} (${x.k}) ~${clockAfter(x.m)}`);
    return {cell:c.id,kind:c.kind,motion_source:'whole radar loop 2:50-4:50 PM',strength:c.strength,max_dbz:c.dbz,area_sq_mi:c.area_sq_mi,miles_away_now:+fmt(now,1),moving_toward:c.toward,speed_mph:c.speed_mph,
      closest_approach_miles:+fmt(a.d,1),closest_approach_time:a.m?clockAfter(a.m)+' CST':'now (4:50 PM)',arrives:a.d<3?(a.m?'yes, ~'+clockAfter(a.m)+' CST':'over the point now'):'no direct hit projected',
@@ -812,7 +812,7 @@ function liveRain(o,label,lat,lon){const H=o.hourly.precipitation,off=o.utc_offs
   const f=v=>+fmt(v);const days=[];for(let m=6;m>=1;m--)days.push({label:o.daily.time[ti-m].slice(5),in:f(o.daily.precipitation_sum[ti-m]||0),kind:'observed'});
   days.push({label:ld.slice(5),in:f(s(mid+1,idx)),fcst_in:f(s(idx+1,mid+24)),kind:'today'});days.push({label:o.daily.time[ti+1].slice(5),in:f(o.daily.precipitation_sum[ti+1]||0),kind:'forecast'});days.push({label:o.daily.time[ti+2].slice(5),in:f(o.daily.precipitation_sum[ti+2]||0),kind:'forecast'});
   return {place:label,as_of:new Date(now).toLocaleString('en-US',{timeZone:o.timezone,hour:'numeric',minute:'2-digit',month:'short',day:'numeric'})+' local',past_8h_in:f(s(idx-7,idx)),past_24h_in:f(s(idx-23,idx)),past_48h_in:f(s(idx-47,idx)),past_7d_in:f(s(idx-167,idx)),past_10d_in:f(s(idx-239,idx)),next_24h_in:f(s(idx+1,idx+24)),next_48h_in:f(s(idx+1,idx+48)),local_days:days,timezone:o.timezone,source:'Open-Meteo live hourly'}}
-let WDP=null;
+let WDP=null;let GRIDON=false;
 
 /* =====================================================================
    LIVE STORM DESK (hosted / ?mode=live only; the Artifact keeps the snapshot)
@@ -833,9 +833,30 @@ const LX={
 };
 const MRW=[['01H','1 h'],['03H','3 h'],['06H','6 h'],['12H','12 h'],['24H','24 h'],['48H','48 h'],['72H','72 h']];
 /* radar products for the map picker */
-const RPROD=[['off','Model / snapshot'],['tv','Smooth Radar (loop)'],['n0b','KTLX Reflectivity'],['n0s','KTLX Velocity'],['tdwr','TDWR OKC 1-min'],['hrrr','HRRR Future Radar'],['mrms','MRMS 24 h Rain']];
+const RPROD=[['off','Model / snapshot'],['tv','HD Radar (loop)'],['n0b','KTLX Reflectivity'],['n0s','KTLX Velocity'],['tdwr','TDWR OKC 1-min'],['hrrr','HRRR Future Radar'],['mrms','MRMS 24 h Rain']];
 const rLayer=(p,fm)=>p==='n0b'?'ridge::TLX-N0B-0':p==='n0s'?'ridge::TLX-N0S-0':p==='tdwr'?'ridge::OKC-TZL-0':p==='hrrr'?'hrrr::REFD-F'+String(fm||15).padStart(4,'0')+'-0':p==='mrms'?'q2-p24h':null;
-/* ---- Smooth TV-style radar: RainViewer mosaic (CORS-readable), Universal Blue decoded back to dBZ, recolored with the TV table ---- */
+/* ---- HD radar: NWS opengeo super-res WMS (KTLX 250 m bins, else CONUS composite), NWS palette decoded to dBZ, recolored with the TV table ---- */
+const NWSPAL=[['a7a570',-5],['d2d4b4',2],['c8cbb4',3],['9ca3b5',6],['6376a8',9],['4660a0',11],['4b76ad',13],['5eadcf',17],['59bdbd',19],['52d6a2',21],['3ed677',23],['0ed614',26],['0dbf13',28],['0b880f',31],['095e09',34],['226b08',35],['6b9305',36.5],['b5ba03',38],['e6d501',39.5],['ffe200',40],['ffc000',43],['ff8e00',46],['ff5900',49],['ff2300',52],['ff0000',54],['e00000',56],['c10000',58],['b10000',60],['b91a1a',61],['c13333',62],['c84d4d',63],['d06666',64],['d88080',65],['e09999',66],['e8b3b3',68],['f7e6e6',71],['ffffff',75]].map(([h,z])=>[parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4,6),16),z]);
+const NWSC=new Map();function nws2dbz(r,g,b){const k=(r<<16)|(g<<8)|b;let v=NWSC.get(k);if(v!==undefined)return v;let best=1e9;v=0;
+  for(let i=0;i<NWSPAL.length-1;i++){const A=NWSPAL[i],B=NWSPAL[i+1],dx=B[0]-A[0],dy=B[1]-A[1],dz=B[2]-A[2],L=dx*dx+dy*dy+dz*dz||1;let t=((r-A[0])*dx+(g-A[1])*dy+(b-A[2])*dz)/L;t=t<0?0:t>1?1:t;
+    const ex=A[0]+dx*t-r,ey=A[1]+dy*t-g,ez=A[2]+dz*t-b,d=ex*ex+ey*ey+ez*ez;if(d<best){best=d;v=A[3]+(B[3]-A[3])*t}}
+  if(best>3600)v=0;NWSC.set(k,v);return v}
+const NWSW='https://opengeo.ncep.noaa.gov/geoserver/';const KTLX=[35.333,-97.278];
+const merc=(lon,lat)=>[lon*20037508.34/180,Math.log(Math.tan((90+lat)*Math.PI/360))*6378137];
+function nwsLayer(B){const c=[(B.n+B.s)/2,(B.e+B.w)/2];return miles(c[0],c[1],KTLX[0],KTLX[1])<=135?['ktlx','ktlx_sr_bref','KTLX super-res']:['conus','conus_bref_qcd','NWS CONUS mosaic']}
+const NWSF=new Map();
+async function nwsFrames(B){const [ws,ly]=nwsLayer(B);const r=await fetch(`${NWSW}${ws}/${ly}/ows?service=WMS&version=1.3.0&request=GetCapabilities`,{cache:'no-store'});const t=await r.text();
+  const m=t.match(/<Dimension name="time"[^>]*>([^<]+)<\/Dimension>/);if(!m)throw new Error('no time dimension');const all=m[1].split(',').map(x=>x.trim()).filter(Boolean);
+  const out=[];let last=Infinity;for(let i=all.length-1;i>=0&&out.length<10;i--){const ms=Date.parse(all[i]);if(last-ms>=9*60000-30000){out.unshift(all[i]);last=ms}}
+  return out.map(iso=>({iso,time:Math.round(Date.parse(iso)/1000),ws,ly}))}
+async function nwsField(fr,B){const key=fr.ly+fr.iso+'|'+[B.w,B.s,B.e,B.n].map(v=>v.toFixed(3)).join(',');if(NWSF.has(key))return NWSF.get(key);
+  const pr=(async()=>{const [x0,y0]=merc(B.w,B.s),[x1,y1]=merc(B.e,B.n);const W=fr.ly==='conus_bref_qcd'?720:1100,H=Math.max(8,Math.round(W*(y1-y0)/(x1-x0)));
+    const u=`${NWSW}${fr.ws}/${fr.ly}/ows?service=WMS&version=1.3.0&request=GetMap&layers=${fr.ly}&styles=&crs=EPSG:3857&bbox=${x0},${y0},${x1},${y1}&width=${W}&height=${H}&format=image/png&transparent=true&time=${fr.iso}`;
+    const bl=await (await fetch(u)).blob();const im=await createImageBitmap(bl);const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');g.drawImage(im,0,0);
+    const d=g.getImageData(0,0,W,H).data,f=new Float32Array(W*H);for(let i=0;i<W*H;i++)f[i]=d[i*4+3]<20?0:nws2dbz(d[i*4],d[i*4+1],d[i*4+2]);
+    const A={W,H,f:blurF(f,W,H,1),src:fr.ly};A.cv=tvBake(A,fr.ly==='conus_bref_qcd'?2:1);return A})();NWSF.set(key,pr);pr.catch(()=>NWSF.delete(key));return pr}
+function tvBake(A,U){const cv=tvRender(A,null,0,U);const c=document.createElement('canvas');c.width=cv.width;c.height=cv.height;c.getContext('2d').drawImage(cv,0,0);return c}
+/* ---- fallback: RainViewer mosaic (CORS-readable), Universal Blue decoded back to dBZ ---- */
 function ub2dbz(r,g,b,a){if(a<25)return 0;
   if(b>g&&r<160)return 20+clamp((229-(g+b)/2)/142)*18;
   if(r>200&&b<60){if(g>=100)return 40+clamp((238-g)/109)*8;return 49+clamp((68-g)/68)*3+clamp((255-r)/60)*3}
@@ -854,10 +875,12 @@ async function rvField(fr,B){const z=7,key=fr.path+'|'+[B.w,B.s,B.e,B.n].map(v=>
     return {W,H,f:blurF(f,W,H,1)}})();RVF.set(key,pr);pr.catch(()=>RVF.delete(key));return pr}
 const TVC=document.createElement('canvas');
 function useTv(B,on){const [st,setSt]=useState({fields:[],times:[]});
-  useEffect(()=>{if(!on)return;let off=false;const load=async()=>{try{const fr=await rvFrames();const fs=await Promise.all(fr.map(f=>rvField(f,B)));if(!off)setSt({fields:fs,times:fr.map(f=>f.time)})}catch(e){if(!off)setSt(s=>({...s,err:String(e)}))}};
+  useEffect(()=>{if(!on)return;let off=false;const load=async()=>{try{const fr=await nwsFrames(B);const fs=[];for(const f of fr){fs.push(await nwsField(f,B))}if(!off)setSt({fields:fs,times:fr.map(f=>f.time),src:nwsLayer(B)[2]})}catch(e){window.__TVE=String(e);
+      try{const fr=await rvFrames();const fs=await Promise.all(fr.map(f=>rvField(f,B)));fs.forEach(A=>{if(!A.cv)A.cv=tvBake(A,3)});if(!off)setSt({fields:fs,times:fr.map(f=>f.time),src:'RainViewer'})}catch(e2){if(!off)setSt(s=>({...s,err:String(e2)}))}}};
     load();const id=setInterval(load,300000);return ()=>{off=true;clearInterval(id)}},[on,B.w.toFixed(3),B.n.toFixed(3)]);return st}
 function drawTv(g,P,B,tv,fp){if(!tv||!tv.fields.length)return false;const n=tv.fields.length,i=Math.min(n-1,Math.floor(fp)),u=fp-i,A=tv.fields[i],Bf=i<n-1&&u>.001?tv.fields[i+1]:null;
-  const cv=tvRender(A,Bf,u,3);const [ax,ay]=P(B.w,B.n),[bx,by]=P(B.e,B.s);g.save();g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.globalAlpha=.92;g.drawImage(cv,ax,ay,bx-ax,by-ay);g.restore();return true}
+  const [ax,ay]=P(B.w,B.n),[bx,by]=P(B.e,B.s);g.save();g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';const cA=A.cv||tvBake(A,3);
+  if(Bf&&Bf.cv){g.globalAlpha=.94*(1-u);g.drawImage(cA,ax,ay,bx-ax,by-ay);g.globalAlpha=.94*u;g.drawImage(Bf.cv,ax,ay,bx-ax,by-ay)}else{g.globalAlpha=.94;g.drawImage(cA,ax,ay,bx-ax,by-ay)}g.restore();return true}
 const tvTime=(tv,fp)=>tv&&tv.times.length?new Date(tv.times[Math.min(tv.times.length-1,Math.round(fp))]*1000).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}):'';
 /* render frame position fp (fractional = cross-fade) into a canvas aligned to box B */
 function tvRender(A,Bf,u,U){const W=A.W,H=A.H,cw=Math.round(W*U),ch=Math.round(H*U);TVC.width=cw;TVC.height=ch;const x2=TVC.getContext('2d'),id=x2.createImageData(cw,ch),dd=id.data;
@@ -942,8 +965,8 @@ function StormDesk({zone,desk,model}){const name=zone?zone.name:'Bradley, OK';
    </div>
    <h3 class="dh">Storm cells within 90 mi <small>NEXRAD storm attributes · motion from NWS</small></h3>
    ${cells.length?html`<div class="tbl"><table><thead><tr><th>Cell</th><th>Threats</th><th>dBZ</th><th>Moving</th><th>Now</th><th>Closest pass</th></tr></thead><tbody>${cells.map(c=>html`<tr key=${c.id}><td><b>${c.id}</b></td><td><${CellBadges} c=${c}/></td><td>${c.max_dbz}</td><td>${c.toward} ${c.mph} mph</td><td>${fmt(c.dist,0)} mi</td><td>${fmt(c.closest_mi,0)} mi${c.closest_min?' in ~'+c.closest_min+' min':''}</td></tr>`)}</tbody></table></div>`:html`<p class="note">No radar-tracked storm cells within 90 miles right now.</p>`}
-   <h3 class="dh">Projected grid hits, next 60 min</h3>
-   ${imp.length?html`<div class="hits">${imp.map(x=>html`<div key=${x.key} class="hit"><span class="impact">${x.m===0?'Cell over it now':'Direct Cell Impact in ~'+x.m+' min'}</span><b>${x.label}</b><small>${x.kind} · cell ${x.cell}${x.hail>0?' · '+fmt(x.hail,2)+'" hail':''}${x.meso?' · meso':''}${x.tvs?' · TVS':''}</small></div>`)}</div>`:html`<p class="note">No tracked cell is projected to cross a mapped line, plant or substation in the next hour.</p>`}
+   ${GRIDON&&html`<h3 class="dh">Projected grid hits, next 60 min</h3>
+   ${imp.length?html`<div class="hits">${imp.map(x=>html`<div key=${x.key} class="hit"><span class="impact">${x.m===0?'Cell over it now':'Direct Cell Impact in ~'+x.m+' min'}</span><b>${x.label}</b><small>${x.kind} · cell ${x.cell}${x.hail>0?' · '+fmt(x.hail,2)+'" hail':''}${x.meso?' · meso':''}${x.tvs?' · TVS':''}</small></div>`)}</div>`:html`<p class="note">No tracked cell is projected to cross a mapped line, plant or substation in the next hour.</p>`}`}
    <h3 class="dh">Storm reports, last 24 h within 75 mi</h3>
    ${(desk.lsr||[]).length?html`<div class="tbl"><table><thead><tr><th>Time</th><th>Report</th><th>Where</th><th>Dist</th></tr></thead><tbody>${desk.lsr.slice(0,12).map((r,i)=>html`<tr key=${i}><td>${new Date(r.time).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})}</td><td><b>${r.type}</b>${r.mag?' '+r.mag+(r.unit?' '+r.unit:''):''}</td><td>${r.city}, ${r.st}</td><td>${fmt(r.d,0)} mi</td></tr>`)}</tbody></table></div>`:html`<p class="note">No storm reports within 75 miles in the last 24 hours.</p>`}
    ${desk.errors.length>0&&html`<p class="note">Some feeds did not answer: ${desk.errors.join('; ')}</p>`}
@@ -961,7 +984,7 @@ function drawLiveOverlays(g,P,w,H,desk,ov){if(!LIVE||!desk)return;
     const col=c.tvs?'#ff2d55':c.meso?'#ffb02e':c.max_size>=1?'#7cc7ff':'#ffffff';const big=c.tvs||c.meso||c.max_size>=1||c.max_dbz>=55;drawCell(g,x,y,c.sknt>0&&big?x2:x,c.sknt>0&&big?y2:y,col,c.id.split('-')[1]+(c.max_size>0?' '+fmt(c.max_size,2)+'"':'')+(c.tvs?' TVS':c.meso?' MESO':''),c.tvs||c.meso?'diamond':'circle')})}
 function LiveRadarBar({prod,setProd,fm,setFm,ov,setOv,tv,fp=0,setFp,tvPlay,setTvPlay}){if(!LIVE)return null;const n=tv&&tv.fields?tv.fields.length:0;
   return html`<div class="liveradar">${prod==='tv'&&html`<div class="tvbar"><button class="tvplay" onClick=${()=>setTvPlay(p=>!p)} aria-label=${tvPlay?'Pause loop':'Play loop'}>${tvPlay?html`<svg viewBox="0 0 16 16"><rect x="3" y="2" width="3.5" height="12"/><rect x="9.5" y="2" width="3.5" height="12"/></svg>`:html`<svg viewBox="0 0 16 16"><path d="M4 2l10 6-10 6z"/></svg>`}</button>
-     <div class="tvtl"><div class="tvtime">${n?tvTime(tv,fp)+(Math.round(fp)>=n-1?' · NOW':''):'Loading radar…'}</div><div class="tvdots">${[...Array(Math.max(n,13))].map((_,i)=>html`<i key=${i} class=${i===Math.round(fp)?'on':''} onClick=${()=>{setTvPlay(false);setFp(i)}}></i>`)}<b class="tvnow" style=${{left:'100%'}}>NOW</b></div>
+     <div class="tvtl"><div class="tvtime">${n?tvTime(tv,fp)+(Math.round(fp)>=n-1?' · NOW':''):'Loading HD radar…'}${tv&&tv.src?html`<small class="tvsrc">${tv.src}</small>`:null}</div><div class="tvdots">${[...Array(n||10)].map((_,i)=>html`<i key=${i} class=${i===Math.round(fp)?'on':''} onClick=${()=>{setTvPlay(false);setFp(i)}}></i>`)}<b class="tvnow" style=${{left:'100%'}}>NOW</b></div>
        <input type="range" min="0" max=${Math.max(0,n-1)} step="0.01" value=${fp} onInput=${e=>{setTvPlay(false);setFp(+e.target.value)}} aria-label="Radar loop time"/></div></div>`}<div class="layers"><span class="lrl">Live radar</span>${RPROD.map(([k,l])=>html`<button key=${k} class=${'chip'+(prod===k?' on':'')} onClick=${()=>setProd(k)}>${l}</button>`)}</div>
    ${prod==='hrrr'&&html`<div class="hrrrs"><span>HRRR +${fm} min</span><input type="range" min="15" max="240" step="15" value=${fm} onInput=${e=>setFm(+e.target.value)} aria-label="HRRR forecast minutes"/></div>`}
    <div class="layers"><span class="lrl">Overlays</span>${[['cells','Storm cells + hail'],['lsr','Storm reports'],['spc','SPC Day 1']].map(([k,l])=>html`<button key=${k} class=${'chip'+(ov[k]?' on':'')} onClick=${()=>setOv(o=>({...o,[k]:!o[k]}))}>${l}</button>`)}</div></div>`}
@@ -1065,7 +1088,7 @@ function chipsFrom(cap){const c=[];const f=cap.fc,st=cap.storms,w=cap.warn,r=cap
   if(w&&w.containing_point&&w.containing_point.length)w.containing_point.forEach(x=>c.push({t:'⚠ '+x.type+' · until '+x.until,k:'alert'}));
   if(st&&st.cells&&st.cells.length){const n=st.cells[0];c.push({t:`Cell ${n.cell} · ${n.strength} · ${n.max_dbz} dBZ`,k:'storm'});c.push({t:`${n.miles_away_now} mi away · ${n.speed_mph?('→ '+n.moving_toward+' '+n.speed_mph+' mph'):'stationary'}`,k:'storm'});c.push({t:`Closest ${n.closest_approach_miles} mi · ${n.closest_approach_time}`,k:'storm'});if(n.in_path_next_hour.length)c.push({t:'In path: '+n.in_path_next_hour.slice(0,2).join(', '),k:'storm'})}
   else if(st)c.push({t:'No 40+ dBZ cells nearby on 4:50 PM radar',k:'ok'});
-  if(f){c.push({t:'Rain 48 h '+fmt(f.next48_rain_in)+'"',k:''});c.push({t:'Severity '+f.storm_severity,k:''});c.push({t:'Peak grid risk '+f.peak_grid_impact_risk_pct+'% · '+f.peak_risk_time,k:''});c.push({t:'Gusts '+f.peak_gust_mph+' mph',k:''})}
+  if(f){c.push({t:'Rain 48 h '+fmt(f.next48_rain_in)+'"',k:''});c.push({t:'Severity '+f.storm_severity,k:''});c.push({t:(GRIDON?'Peak grid risk ':'Peak storm risk ')+f.peak_grid_impact_risk_pct+'% · '+f.peak_risk_time,k:''});c.push({t:'Gusts '+f.peak_gust_mph+' mph',k:''})}
   const n=cap.nr;if(n){c.push({t:'8 h '+fmt(n.past_8h_in)+'"',k:'rain'});c.push({t:'24 h '+fmt(n.past_24h_in)+'"',k:'rain'});c.push({t:'48 h '+fmt(n.past_48h_in)+'"',k:'rain'});c.push({t:'7 d '+fmt(n.past_7d_in)+'"',k:'rain'});if(n.last_30d_in!=null)c.push({t:'30 d '+fmt(n.last_30d_in)+'"',k:'rain'});c.push({t:'Next 48 h '+fmt(n.next_48h_in)+'"',k:''})}
   if(r&&!n){c.push({t:'7 d '+fmt(r.last7_in)+'"',k:''});c.push({t:'30 d '+fmt(r.last30_in)+'"',k:''});c.push({t:'90 d '+fmt(r.last90_in)+'"',k:''})}
   if(k&&k[0])c.push({t:`Top line #${k[0].id} · ${k[0].peak_risk_pct}%`,k:''});
@@ -1162,7 +1185,7 @@ function RemoteMap({zone,win,setWin,prod='off',fm=15,desk=null,ov={},r:rIn,tv=nu
     <div class="badge">${live?(prod!=='off'&&prod!=='mrms'?RPROD.find(x=>x[0]===prod)[1]:'Live MRMS radar+gauge rain'):'Rain field · '+NR_TIME}</div><div class="badge r"><b>20 mi</b> ring · ${zone.name}</div>
     <div class="legend">${win==='f48'?'Forecast rain':'Rain'} ${[['0.1'],['0.5'],['1'],['2'],['3+']].map(([t],i)=>html`<span key=${t}><i style=${{display:'inline-block',width:'12px',height:'8px',margin:'0 3px 0 8px',background:'rgb('+rainCol([.1,.5,1,2,3.2][i]).slice(0,3).join(',')+')'}}></i>${t}"</span>`)}</div></div>
    <div class="layers">${RWIN.map(([k,l])=>html`<button key=${k} class=${'chip'+(win===k?' on':'')} onClick=${()=>setWin(k)}>${l} ${r[k]!=null?fmt(r[k])+'"':''}</button>`)}</div>
-   ${!live&&html`<p class="note">Remote zone in snapshot mode: the rain field is interpolated from the 0.5° US grid (point ${r.nearest_grid_mi} mi from ${zone.name}). Satellite imagery, live radar loop, storm cells and grid lines for this zone load in live mode.</p>`}</div>`}
+   ${!live&&html`<p class="note">Remote zone in snapshot mode: the rain field is interpolated from the 0.5° US grid (point ${r.nearest_grid_mi} mi from ${zone.name}). Satellite imagery, live radar loop and storm cells for this zone load in live mode.</p>`}</div>`}
 function RemotePanel({zone,zd,r:rIn}){const r=rIn||rainFull(zone.lat,zone.lon),hr=zd.hourly,om=hr&&hr.om;
   const hours=om?(()=>{const off=om.utc_offset_seconds,t0=Date.parse(om.hourly.time[0]+'Z')-off*1000,idx=Math.floor((Date.now()-t0)/36e5);return Array.from({length:24},(_,k)=>idx+k).map(i=>({t:om.hourly.time[i].slice(11,16),temp:om.hourly.temperature_2m[i],pop:om.hourly.precipitation_probability[i],rain:om.hourly.precipitation[i]}))})():null;
   return html`<div class="toprow">
@@ -1231,7 +1254,9 @@ function App(){
   const [alab,setAlab]=useState(''),[apl,setApl]=useState(null),[zone,setZone]=useState(null),[rwin,setRwin]=useState('h24');const zd=useZoneData(zone||(ready&&LIVE?HOMEZ:null));const [prod,setProd]=useState('tv'),[fp,setFp]=useState(0),[tvPlay,setTvPlay]=useState(true),[fm,setFm]=useState(15),[ov,setOv]=useState({cells:true,lsr:true,spc:false});const desk=useLiveDesk(zone,zd);const tvB=zone?{w:zone.lon-(BOX.e-BOX.w)/2,e:zone.lon+(BOX.e-BOX.w)/2,s:zone.lat-(BOX.n-BOX.s)/2,n:zone.lat+(BOX.n-BOX.s)/2}:BOX;const tv=useTv(tvB,ready&&LIVE&&prod==='tv');
   useEffect(()=>{if(!tvPlay||prod!=='tv'||!tv.fields.length)return;let hold=0;const n=tv.fields.length;const id=setInterval(()=>{setFp(v=>{if(v>=n-1){if(++hold<14)return v;hold=0;return 0}return Math.min(n-1,+(v+.125).toFixed(3))})},90);return ()=>clearInterval(id)},[tvPlay,prod,tv.fields.length]);const zr=useRain(zone?zone.lat:LA,zone?zone.lon:LO,zone?zone.name:'Bradley, OK');const remote=!!zone;const [answer,setAnswer]=useState(''),[busy,setBusy]=useState(false),[chips,setChips]=useState([]);const capRef=useRef({});
   const [caps,setCaps]=useState({sample:false,tts:false,mic:false}),[live,setLive]=useState(false),[speakOn,setSpeakOn]=useState(false);
-  const [layers,setLayers]=useState({sat:false,wx:true,lines:true,gas:true,mes:true});
+  const [grid,setGrid]=useState(()=>{try{return localStorage.getItem('okgw-grid')==='1'}catch(e){return false}});GRIDON=grid;
+  const [layers,setLayers]=useState(()=>({sat:false,wx:true,lines:GRIDON,gas:GRIDON,mes:true}));
+  useEffect(()=>{try{localStorage.setItem('okgw-grid',grid?'1':'0')}catch(e){}setLayers(l=>({...l,lines:grid,gas:grid}))},[grid]);
   const [tab,setTab]=useState('map'),[atab,setAtab]=useState('lines');
   const recRef=useRef(null),dictBase=useRef(''),submitRef=useRef(null);
   useEffect(()=>{(WDP=WeatherDataProvider.detect()).init().then(()=>{try{trackCells();stormImpacts();window.__CELLS=CELLS;window.__M=MOTION;window.__IMP=IMPACTS}catch(e){window.__TE=String(e)};setReady(true)}).catch(e=>setErr('Could not decode the embedded weather snapshot in this browser.'))},[]);
@@ -1265,23 +1290,23 @@ function App(){
     const question=/\?|^(how|what|when|will|is|are|where|which|should|show|rank|tell|give|any)\b/i.test(text)||text.split(/\s+/).length>4;
     capRef.current={};setAlab('');window.__cap=(k,v)=>{capRef.current[k]=v;if(k==='nr'&&v.place){setAlab(v.place);setApl({name:v.place,lat:v.lat,lon:v.lon})}};setApl(null);
     const localFor=it=>{if(STORMQ.test(text)){const L=localStorm(it);capRef.current={...L.cap,fc:summaryFor(it,seriesFor(it))};return L.text}capRef.current={fc:summaryFor(it,seriesFor(it))};return localAnswer(it,seriesFor(it))};
-    const assetAsk=ASSETQ.test(text);const pq=assetAsk?null:(extractPlace(text)||extractPlace2(text));
+    const assetAsk=GRIDON&&ASSETQ.test(text);if(!GRIDON&&/\b(kv|substations?|transmission|power lines?|compressors?|gas plants?)\b/i.test(text)){const m='Power-grid details are hidden in this weather app. Tap "Grid layer" under the map to turn them on, then ask again.';setAnswer(m);setChips([]);speak(m);return}const pq=assetAsk?null:(extractPlace(text)||extractPlace2(text));
     const rp=(RAINQ.test(text)||WINQ.test(text)||(pq&&question&&!STORMQ.test(text)))?pq:null;
     const gp=!question&&!rp?findPlaces(text)[0]:null;if(gp&&!WDP.isHome(gp.lat,gp.lon)&&(/\d{5}/.test(text)||!hits[0]||hits[0].type!=='Town')){capRef.current={};setAlab(placeName(gp));showPlace({name:placeName(gp),lat:gp.lat,lon:gp.lon});const a=await rainAnswer(gp,text);setAnswer(a);setChips(chipsFrom(capRef.current));speak(a);return}
     if(hits[0]&&!question&&!rp){setSel(hits[0]);const a=localFor(hits[0]);setAnswer(a);setChips(chipsFrom(capRef.current));speak(a);return}
     if(sample){setBusy(true);setAnswer('Thinking…');setChips([]);
-      try{const r=await sample(`You are the AI meteorologist inside "Oklahoma Grid & Weather". Its home zone is 20 miles around Bradley, Oklahoma (34.8761 N, 97.7089 W; Grady, McClain, Garvin, Stephens counties), but RAINFALL WORKS FOR ANY PLACE IN THE CONTIGUOUS US. Data snapshot: Saturday Dec 5 2026; rainfall grid as of ${NR_TIME}; Bradley-zone radar 4:50 PM CST. Tornado Watch 708 until 10 PM CST and a Flood Watch until 2 AM CST Sunday cover the Bradley area.
+      try{const r=await sample(`You are the AI meteorologist inside "Oklahoma Live Weather". Its home zone is 20 miles around Bradley, Oklahoma (34.8761 N, 97.7089 W; Grady, McClain, Garvin, Stephens counties), but RAINFALL WORKS FOR ANY PLACE IN THE CONTIGUOUS US. Data snapshot: Saturday Dec 5 2026; rainfall grid as of ${NR_TIME}; Bradley-zone radar 4:50 PM CST. Tornado Watch 708 until 10 PM CST and a Flood Watch until 2 AM CST Sunday cover the Bradley area.
 
 RAINFALL ("how much rain has X had", last 8/24/48 hours, this week, totals, is it wet, flooding): 1) call find_place with the place as the user said it (e.g. "Foster, Oklahoma"). 2) call rainfall_at with its lat/lon and label. If find_place has no match, use your own knowledge of the town's coordinates (to 2 decimals), call rainfall_at anyway, and say the location is approximate. Never refuse a US place. Give exactly the window asked for first (8 h, 24 h, 48 h, 7 days, 30 days), then the other windows briefly. For several places, call the tools for each and compare.
 
 LIVE MODE: when live_storm_desk returns data (not mode snapshot), use it FIRST for storms, hail, rotation, radar rainfall (MRMS) and the next 2 hours; quote hail size, POSH, meso/TVS flags and the scan age. A TVS or meso flag is radar-detected rotation, not a confirmed tornado.
 STORMS near Bradley (tornado, warning, "is it coming", track, arrival): call warnings_at AND storm_cells; give the nearest cell's strength, motion, closest approach and arrival time and any warning covering the place. Reflectivity cannot confirm a tornado on the ground: say rotation is not visible in this data and to follow NWS warnings. Outside the Bradley zone you have no radar cells: say so and point to weather.gov.
 
-FORECAST / GRID in the Bradley zone: search_assets to resolve a line, substation, plant, compressor or zone town, then forecast_at (line_id for a line); rank_lines for lines most at risk. For 'which assets will the storm hit' questions call storm_cells and report projected_grid_impacts_next_60_min (asset, cell, minutes, time) and rank_lines direct_cell_impact_min. Endpoints named UNKNOWN### or TAP### are CEII-restricted: say "requires HIFLD/EIA GIS layer". The CEII rule applies only to grid endpoints, never to towns.
+${GRIDON?`FORECAST / GRID in the Bradley zone: search_assets to resolve a line, substation, plant, compressor or zone town, then forecast_at (line_id for a line); rank_lines for lines most at risk. For 'which assets will the storm hit' questions call storm_cells and report projected_grid_impacts_next_60_min (asset, cell, minutes, time) and rank_lines direct_cell_impact_min. Endpoints named UNKNOWN### or TAP### are CEII-restricted: say "requires HIFLD/EIA GIS layer". The CEII rule applies only to grid endpoints, never to towns.`:`FORECAST in the Bradley zone: call forecast_at with the town's lat/lon. This app is a weather app: do not mention power lines, kV, substations, gas plants or grid assets unless the user asks about them.`}
 
 GENERAL WEATHER KNOWLEDGE (how storms, dBZ, flash flooding, soil saturation, wind chill, climate normals, safety, what a watch vs warning means): answer from your own meteorology knowledge in plain words and start that part with "General knowledge:". Typical monthly normals may be given as approximate.
 
-Use tool numbers exactly; never invent measured values. Start with one short headline sentence that answers directly (e.g. "Foster, OK: about 1.42 in in the last 24 hours."), then 1 to 4 short plain sentences. Inches to 2 decimals, times in CST. Call totals model estimates, not gauge readings.\n\nQuestion: ${text}`,{tools:TOOLS,modelTier:'default',onText:({text})=>setAnswer(text)});
+Use tool numbers exactly; never invent measured values. Start with one short headline sentence that answers directly (e.g. "Foster, OK: about 1.42 in in the last 24 hours."), then 1 to 4 short plain sentences. Inches to 2 decimals, times in CST. Call totals model estimates, not gauge readings.\n\nQuestion: ${text}`,{tools:GRIDON?TOOLS:TOOLS.filter(t=>t.name!=='search_assets'&&t.name!=='rank_lines'),modelTier:'default',onText:({text})=>setAnswer(text)});
         setAnswer(r.text);setChips(chipsFrom(capRef.current));speak(r.text);const nr=capRef.current.nr;if(nr&&nr.lat!=null)showPlace({name:nr.place,lat:nr.lat,lon:nr.lon},true)}catch(e){if(e&&e.code==='not_granted'){sample=null;setCaps(c=>({...c,sample:false}))}if(rp){capRef.current={};window.__cap=(k,v)=>{capRef.current[k]=v};setAlab(placeName(rp));showPlace({name:placeName(rp),lat:rp.lat,lon:rp.lon},true);const a=await rainAnswer(rp,text);setAnswer(a);setChips(chipsFrom(capRef.current));speak(a);return}const it=hits[0]||sel;setSel(it);const a=localFor(it);setAnswer(a);setChips(chipsFrom(capRef.current));speak(a)}
       finally{setBusy(false)}return}
     if(rp){capRef.current={};window.__cap=(k,v)=>{capRef.current[k]=v};setAlab(placeName(rp));showPlace({name:placeName(rp),lat:rp.lat,lon:rp.lon},true);setAnswer('Checking rainfall…');const a=await rainAnswer(rp,text);setAnswer(a);setChips(chipsFrom(capRef.current));speak(a);return}
@@ -1308,13 +1333,13 @@ Use tool numbers exactly; never invent measured values. Start with one short hea
     :sel.mes?html`<p>Observed today: ${sel.mes.rain==null?'rain sensor missing in feed':sel.mes.rain+' in since midnight'}${sel.mes.t!=null?` · ${sel.mes.t}°F, RH ${sel.mes.rh}%, ${sel.mes.wd} ${sel.mes.ws} g${sel.mes.wg} mph`:''} (4:40 PM CST)</p>`
     :html`<p>${sel.sub}</p>`;
   return html`<div class="app">
-   <header class="top"><div class="brand"><h1>Oklahoma <b>Grid</b> & Weather</h1><p><i></i>AI Live Forecast · Bradley, OK · 34.8761° N, 97.7089° W</p></div><div class="spacer"></div>
+   <header class="top"><div class="brand"><h1>Oklahoma <b>Live</b> Weather</h1><p><i></i>Radar · Rainfall · AI Forecast · Bradley, OK</p></div><div class="spacer"></div>
      ${caps.tts||window.speechSynthesis?html`<button class=${'icon-btn'+(speakOn?' on':'')} onClick=${()=>{setSpeakOn(v=>!v);if(speakOn){tts&&tts.stop&&tts.stop();window.speechSynthesis&&speechSynthesis.cancel()}}} aria-pressed=${speakOn}>${speakOn?'🔊 Speaking':'🔈 Speak answers'}</button>`:null}</header>
    <form class="search" onSubmit=${e=>{e.preventDefault();open&&sugg[hi]&&!/\s/.test(q.trim())?(setSel(sugg[hi]),setQ(sugg[hi].label),setOpen(false),setAnswer(localAnswer(sugg[hi],seriesFor(sugg[hi]))),setChips(chipsFrom({fc:summaryFor(sugg[hi],seriesFor(sugg[hi]))})),speak(localAnswer(sugg[hi],seriesFor(sugg[hi])))):submit()}}>
      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5b6f90" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
      <input value=${q} onInput=${e=>{setQ(e.target.value);setOpen(true);setHi(0)}} onFocus=${()=>setOpen(true)} onBlur=${()=>setTimeout(()=>setOpen(false),180)}
        onKeyDown=${e=>{if(e.key==='ArrowDown'){setHi(i=>Math.min(sugg.length-1,i+1));e.preventDefault()}if(e.key==='ArrowUp'){setHi(i=>Math.max(0,i-1));e.preventDefault()}}}
-       placeholder="Ask: how much rain has Canton, OH had in 24 hours? · or search lines, substations, plants" aria-label="Search or ask"/>
+       placeholder=${GRIDON?"Ask: how much rain has Canton, OH had in 24 hours? · or search lines, substations, plants":"Ask: how much rain has Canton, OH had in 24 hours? · or search any town or ZIP"} aria-label="Search or ask"/>
      <button type="submit" class="go">${busy?'…':'Go'}</button>
      ${caps.mic&&html`<button type="button" class=${'mic'+(live?' live':'')} onClick=${micClick} aria-label=${live?'Stop listening':'Speak a search'}><svg viewBox="0 0 24 24" fill="#fff"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V21h2v-2.1A7 7 0 0 0 19 12h-2Z"/></svg></button>`}
      ${open&&sugg.length>0&&html`<div class="sugg">${sugg.map((it,i)=>html`<button type="button" key=${it.key} class=${i===hi?'hi':''} onMouseDown=${()=>{setSel(it);setQ(it.label);setOpen(false);const a=localAnswer(it,seriesFor(it));setAnswer(a);setChips(chipsFrom({fc:summaryFor(it,seriesFor(it))}));speak(a)}}><span class="tag">${it.type}</span><span>${it.label}</span><small>${it.sub}</small></button>`)}</div>`}
@@ -1327,10 +1352,10 @@ Use tool numbers exactly; never invent measured values. Start with one short hea
        ${chips.length>0&&html`<div class="achips">${chips.map((c,i)=>html`<span key=${i} class=${'achip '+c.k}>${c.t}</span>`)}</div>`}</div>`})()}
    ${remote||LIVE?html`<div class="alerts">${zd.alerts&&zd.alerts.src==='live'?(zd.alerts.items.length?zd.alerts.items.map((z,i)=>html`<div key=${i} class=${'alert '+z.kind}><span class="ab">${z.kind==='warn'?'WARNING':z.kind==='tor'?'WATCH':'ALERT'}</span><b>${z.event}</b><span>${z.until?'until '+new Date(z.until).toLocaleString('en-US',{hour:'numeric',minute:'2-digit',weekday:'short'}):''}</span></div>`):html`<div class="alert off"><span class="ab">NWS</span><b>No active alerts for ${zone?zone.name:'Bradley, OK'}</b><span>live</span></div>`):html`<div class="alert info"><span class="ab">ALERTS</span><b>${zone?zone.name:'Bradley, OK'}</b><span class="zr">${zd.alerts?zd.alerts.reason:'Loading…'}</span></div>`}</div>`:html`<div class="alerts">${HAZ.map(z=>html`<div key=${z.k} class=${'alert '+z.k+(h>=z.from&&h<=z.to?'':' off')}><span class="ab">${z.k==='tor'?'WATCH':z.k==='warn'?'WARNING':'FLOOD'}</span><b>${z.label}</b><span>until ${z.until}</span></div>`)}</div>`}
    ${remote?html`<section class="card mapwide" id="map"><h2>Rain Map · ${zone.name} <em>tap a window below</em></h2><button class="resetz" onClick=${()=>{setZone(null);setAnswer('')}}>⌂ Reset to Bradley, OK (Home Zone)</button>
-      <${RemoteMap} zone=${zone} win=${rwin} setWin=${setRwin} prod=${prod} fm=${fm} desk=${desk} ov=${ov} r=${zr} tv=${tv} fp=${fp}/><${LiveRadarBar} prod=${prod} setProd=${setProd} fm=${fm} setFm=${setFm} ov=${ov} setOv=${setOv} tv=${tv} fp=${fp} setFp=${setFp} tvPlay=${tvPlay} setTvPlay=${setTvPlay}/></section>`:html`<section class="card mapwide" id="map"><h2>48-Hr Radar & Grid Map <em>${LIVE&&prod!=='off'?'live radar':isRad?'observed radar':'model precipitation'} · tap any line or asset</em></h2>
+      <${RemoteMap} zone=${zone} win=${rwin} setWin=${setRwin} prod=${prod} fm=${fm} desk=${desk} ov=${ov} r=${zr} tv=${tv} fp=${fp}/><${LiveRadarBar} prod=${prod} setProd=${setProd} fm=${fm} setFm=${setFm} ov=${ov} setOv=${setOv} tv=${tv} fp=${fp} setFp=${setFp} tvPlay=${tvPlay} setTvPlay=${setTvPlay}/></section>`:html`<section class="card mapwide" id="map"><h2>${GRIDON?"48-Hr Radar & Grid Map":"Live Radar & Rain Map"} <em>${LIVE&&prod!=='off'?'live radar':isRad?'observed radar':'model precipitation'}${GRIDON?' · tap any line or asset':' · tap a town for its forecast'}</em></h2>
       <${MapView} setLayers=${setLayers} h=${h} sel=${sel} setSel=${it=>{setSel(it);setAnswer('')}} layers=${layers} assetRisk=${assetRisk} prod=${prod} fm=${fm} desk=${desk} ov=${ov} lalerts=${LIVE&&zd.alerts&&zd.alerts.polygons||null} tv=${tv} fp=${fp}/>
       <${LiveRadarBar} prod=${prod} setProd=${setProd} fm=${fm} setFm=${setFm} ov=${ov} setOv=${setOv} tv=${tv} fp=${fp} setFp=${setFp} tvPlay=${tvPlay} setTvPlay=${setTvPlay}/>
-      <div class="layers">${L('sat','Satellite')}${L('wx','Precip / radar')}${L('lines','Transmission')}${L('gas','Gas plants & compressors')}${LIVE?'':L('mes','Mesonet')}</div>
+      <div class="layers">${L('sat','Satellite')}${L('wx','Precip / radar')}${LIVE?'':L('mes','Mesonet')}${grid&&L('lines','Transmission')}${grid&&L('gas','Gas plants & compressors')}<button class=${'chip gridt'+(grid?' on':'')} onClick=${()=>setGrid(g=>!g)} aria-pressed=${grid} title="Optional power-grid overlay (lines, substations, plants)">${grid?'Grid layer on':'Grid layer'}</button></div>
       <div class="scrub">
        <div class="row"><button class="play" onClick=${()=>setPlaying(p=>!p)} aria-label=${playing?'Pause':'Play'}>${playing?html`<svg viewBox="0 0 16 16"><rect x="3" y="2" width="3.5" height="12"/><rect x="9.5" y="2" width="3.5" height="12"/></svg>`:html`<svg viewBox="0 0 16 16"><path d="M4 2l10 6-10 6z"/></svg>`}</button>
         <div class="trk"><div class="bar"></div>${!LIVE&&html`<div class="rad" style=${{left:((RAD0+48)/96*100)+'%',width:(RADSTEP*(NF-1)/96*100)+'%'}}></div>`}<div class="now" style=${{left:'50%'}}></div><div class="knob" style=${{left:((h+48)/96*100)+'%'}}></div>
@@ -1344,10 +1369,10 @@ Use tool numbers exactly; never invent measured values. Start with one short hea
    ${remote?html`<${RemotePanel} zone=${zone} zd=${zd} r=${zr}/>`:html`<div class="toprow"><${Hero} S=${S} h=${h} sel=${sel} sev=${sev} hub=${hub}/><${Outlook} S=${S}/></div>
    <${Hourly} S=${S} h=${h} setH=${setH}/>`}
 
-   ${remote?html`<section class="card o6" style=${{marginTop:'14px'}} id="assets"><h2>Assets in zone <em>${zone.name}</em></h2>
+   ${remote?(grid?html`<section class="card o6" style=${{marginTop:'14px'}} id="assets"><h2>Assets in zone <em>${zone.name}</em></h2>
      ${zd.assets&&zd.assets.src==='live'?html`<p>${zd.assets.lines.length} HIFLD transmission segments and ${zd.assets.compressors.length} compressor stations inside the 20-mile box (live).</p><div class="tbl"><table><thead><tr><th>Line</th><th>kV</th><th>Owner</th></tr></thead><tbody>${zd.assets.lines.slice(0,25).map((f,i)=>html`<tr key=${i}><td>${f.properties.ID}</td><td>${f.properties.VOLTAGE}</td><td>${f.properties.OWNER}</td></tr>`)}</tbody></table></div>`
        :html`<p class="note">${zd.assets?zd.assets.reason:'Loading…'}</p>`}
-     <p class="note">Storm cells, the 48-hour risk chart and grid-impact ranking stay on the Bradley zone in this snapshot. <button class="chip" onClick=${()=>setZone(null)}>Back to Bradley</button></p></section>`:html`
+     <p class="note">Storm cells, the 48-hour risk chart and grid-impact ranking stay on the Bradley zone in this snapshot. <button class="chip" onClick=${()=>setZone(null)}>Back to Bradley</button></p></section>`:null):html`
    <div class="grid">
     <div>
      <section class="card o4" id="forecast"><h2>48-Hr Forecast <em>tap chart to jump · ${hub?'NWS OUN grid 90,67 for wind/temp/PoP; model for rain bars':'model blend'}</em></h2>
@@ -1360,14 +1385,14 @@ Use tool numbers exactly; never invent measured values. Start with one short hea
       <div class="big">
        <div class="stat"><div class="k">Rain next 48 h</div><div class="v">${fmt(tot48)}<small>in</small></div><div class="s">${hub?`NWS official QPF ${fmt(nwsTot)} in`:sel.seg?'wettest point on line':'model QPF'}</div></div>
        <div class="stat"><div class="k">Storm severity</div><div class=${'v sev-'+sev.label}>${sev.label}</div><div class="s">${sev.why[0]||'no severe signal'}</div></div>
-       <div class="stat"><div class="k">T-Storm / Grid impact</div><div class="v" style=${{color:riskColor(cur.risk)}}>${cur.risk}<small>%</small></div><div class="s">peak ${pk.v}% · ${cst(pk.i).day} ${cst(pk.i).hm}</div></div>
+       <div class="stat"><div class="k">${grid?'T-Storm / Grid impact':'Storm risk'}</div><div class="v" style=${{color:riskColor(cur.risk)}}>${cur.risk}<small>%</small></div><div class="s">peak ${pk.v}% · ${cst(pk.i).day} ${cst(pk.i).hm}</div></div>
       </div>
       <div class="big" style=${{marginTop:'8px'}}>
        <div class="stat"><div class="k">Rate at ${when.hm}</div><div class="v">${fmt(cur.rain)}<small>in/hr</small></div><div class="s">${cur.rain>=2.55?'model capped at 2.55, actual higher':isRad?'model hour; radar on map':'hourly'}</div></div>
        <div class="stat"><div class="k">Past 48 h</div><div class="v">${fmt(past48)}<small>in</small></div><div class="s">model hindcast</div></div>
        <div class="stat"><div class="k">Mesonet today</div><div class="v">${nearMes?fmt(nearMes.rain):'—'}<small>in</small></div><div class="s">${nearMes?nearMes.id+' '+nearMes.name+' · '+fmt(nearMes.d,0)+' mi':''}</div></div>
       </div>
-      <details><summary class="note" style=${{cursor:'pointer'}}>How the Grid Impact Risk % is computed</summary>
+      <details><summary class="note" style=${{cursor:'pointer'}}>How the ${grid?'Grid Impact':'storm'} risk % is computed</summary>
        <div class="formula">risk = 0.45·Wind + 0.30·Lightning + 0.25·Rain<br/>Wind = (gust − 20) / 40 mph, 0–100%<br/>Lightning = NWS thunder probability (Bradley), else PoP × CAPE/1500 × 45%<br/>Rain = max(rate / 1.0 in/hr, 3-h total / 2.0 in), 0–100%<br/>Now: wind ${Math.round(cur.W)}% · lightning ${Math.round(cur.L)}% · rain ${Math.round(cur.R)}%</div></details>
      </section>
      <section class="card o3" style=${{marginTop:'14px'}}><h2>Environmental Metrics <em>${when.day} ${when.hm} · ${cur.src==='NWS'?'NWS':'model'}</em></h2>
@@ -1378,7 +1403,7 @@ Use tool numbers exactly; never invent measured values. Start with one short hea
        <div class="stat"><div class="k">Lightning</div><div class="v">${Math.round(cur.thu)}<small>%</small></div><div class="s">PoP ${Math.round(cur.pop)}%</div></div>
        <div class="stat"><div class="k">CAPE</div><div class="v">${Math.round(cur.cape)}</div><div class="s">J/kg (model)</div></div>
       </div></section>
-     <section class="card o6" style=${{marginTop:'14px'}} id="assets"><h2>Assets in zone <em>peak risk next 48 h</em></h2>
+     ${grid&&html`<section class="card o6" style=${{marginTop:'14px'}} id="assets"><h2>Assets in zone <em>peak risk next 48 h</em></h2>
       <div class="tabs">${[['lines','138 kV corridors'],['subs','Substations / nodes'],['gas','Gas & compressors'],['mes','Mesonet']].map(([k,l])=>html`<button key=${k} class=${'chip'+(atab===k?' on':'')} onClick=${()=>setAtab(k)}>${l}</button>`)}</div>
       <div class="tbl">
       ${atab==='lines'&&html`<table><thead><tr><th>Line</th><th>From → To</th><th>Risk</th></tr></thead><tbody>${ranks.map(r=>html`<tr key=${r.id} class="click" onClick=${()=>{setSel(INDEX.find(i=>i.key==='seg:'+r.id));go('map')}}>
@@ -1390,7 +1415,7 @@ Use tool numbers exactly; never invent measured values. Start with one short hea
         <tr><td><b>NINN</b> Ninnekah</td><td colspan="2" class="ceii">Not in the current public Mesonet feed</td></tr></tbody></table>`}
       </div>
       ${Object.keys(IMPACTS).length>0&&html`<p class="note">Impact badges: each 40+ dBZ cell outline from the 4:50 PM radar is moved forward in 5-minute steps for 60 minutes along the measured motion (${MOTION.mph} mph toward ${MOTION.toward}) and checked against every line, plant, compressor and node.</p>`}
-      <p class="note foot">${PUBV} Endpoint names shown as TAP### or UNKNOWN### are withheld in public HIFLD data (CEII). The dot is a public line vertex, not a verified substation; identifying it requires the HIFLD/EIA GIS layer.</p></section>
+      <p class="note foot">${PUBV} Endpoint names shown as TAP### or UNKNOWN### are withheld in public HIFLD data (CEII). The dot is a public line vertex, not a verified substation; identifying it requires the HIFLD/EIA GIS layer.</p></section>`}
     </div>
    </div>
 `}
@@ -1401,23 +1426,23 @@ Use tool numbers exactly; never invent measured values. Start with one short hea
      <li><code>https://api.weather.gov/points/34.8761,-97.7089</code> → office OUN, grid 90,67, zone OKZ027, county OKC051, radar KTLX</li>
      <li>2.5 km gridpoint (QPF, PoP, thunder probability, temp, RH, wind, gusts): <code>https://api.weather.gov/gridpoints/OUN/90,67</code></li>
      <li>Hourly: <code>https://api.weather.gov/gridpoints/OUN/90,67/forecast/hourly</code> · Alerts: <code>https://api.weather.gov/alerts/active?point=34.8761,-97.7089</code></li></ul>
-    <h4>Transmission (HIFLD Electric Power Transmission Lines)</h4><ul>
+    ${grid&&html`    <h4>Transmission (HIFLD Electric Power Transmission Lines)</h4><ul>
      <li><code>https://services.arcgis.com/XG15cJAlne2vxtgt/ArcGIS/rest/services/FEMA_Region_6_Electric_Power_Transmission_Lines/FeatureServer/0</code> (bbox query, 83 segments; source dates 2014–2020)</li>
      <li>Endpoints labeled UNKNOWN### or TAP### are withheld in the public layer: <span class="ceii">Requires HIFLD/EIA GIS Layer</span>. Their dots are public line vertices, not verified substation locations. The HIFLD substations layer is not public.</li>
      <li>Owner field is as HIFLD lists it (PSO/AEP and OG&E). No segment in this zone lists WFEC as owner; "NOT AVAILABLE" means HIFLD left it blank.</li></ul>
     <h4>Gas plants & compressors</h4><ul>
      <li>EIA-757 natural gas processing plants (2017 service on ArcGIS). Bradley I & II (Enable, now Energy Transfer), Cox City, Chitwood (DCP / Phillips 66), Maysville (ONEOK).</li>
-     <li>HIFLD Natural Gas Compressor Stations: <code>https://services5.arcgis.com/HDRa0B57OVrv2E1q/ArcGIS/rest/services/Natural_Gas_Compressor_Stations/FeatureServer/0</code>. That layer covers interstate (FERC) stations only, so gathering compressors at SCOOP pads need OCC permit data.</li></ul>
+     <li>HIFLD Natural Gas Compressor Stations: <code>https://services5.arcgis.com/HDRa0B57OVrv2E1q/ArcGIS/rest/services/Natural_Gas_Compressor_Stations/FeatureServer/0</code>. That layer covers interstate (FERC) stations only, so gathering compressors at SCOOP pads need OCC permit data.</li></ul>`}
     <h4>Rain observations & model</h4><ul>
      <li>Oklahoma Mesonet current obs: <code>https://mesonet.org/data/public/mesonet/current/current.csv.txt</code> (4:40 PM CST Dec 5). Archive MDF files return 403 without a data agreement.</li>
      <li>Model grid (precip, temp, RH, wind, gusts, CAPE, PoP): Open-Meteo best-match hourly, 5×5 and 11×11 points around Bradley.</li>
      <li>Nationwide rainfall (any US place): Open-Meteo hourly precipitation, past 11 days + next 3 days, at 2,507 populated 0.5° cells across the lower 48 plus a 792-point 0.2° Oklahoma grid. Rolling 8 h / 24 h / 48 h / 7 d / 10 d totals and next 24 / 48 h, through ${NR_TIME}. Blended from the 4 nearest points.</li>
      <li>Place finder: 35,094 US cities, towns and villages with their ZIP codes (US ZIP centroid table, npm <code>zipcodes</code> 8.0, merged with <code>cities.json</code> 1.1.67 city centers). Towns not listed fall back to the AI's own coordinates, flagged as approximate.</li>
-     <li>Radar: RainViewer composite, 13 frames 2:50–4:50 PM CST, decoded to dBZ.</li></ul>
-    <p class="note">Snapshot taken Dec 5 2026 at about 4:50 PM CST. This page cannot fetch live data; a hosted version would poll the endpoints above. Risk % and line stress are screening indices, not utility engineering ratings.</p>
+     <li>Radar (snapshot): RainViewer composite, 13 frames 2:50–4:50 PM CST, decoded to dBZ. Live HD radar: NWS opengeo WMS, KTLX super-resolution base reflectivity (250 m) with the NWS CONUS mosaic outside KTLX range, 10 frames about 10 minutes apart, decoded to dBZ and recolored.</li></ul>
+    <p class="note">Snapshot taken Dec 5 2026 at about 4:50 PM CST. This page cannot fetch live data; a hosted version would poll the endpoints above. Risk % is a screening index, not an official forecast product.</p>
    </section>
    <div class="foot">Prototype · Bradley, OK 20-mile zone · Data snapshot Dec 5 2026</div>
-   <nav class="bottom">${[['map','Map','M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z'],['forecast','Forecast','M3 17l5-6 4 4 8-9'],['assets','Assets','M13 2 4 14h7l-1 8 9-12h-7z'],['rain','Rain','M12 3s6 7 6 11a6 6 0 0 1-12 0c0-4 6-11 6-11z'],['news','News','M3 6h18v12H3zM10 9l5 3-5 3z'],['sources','Sources','M5 4h14v16H5zM8 8h8M8 12h8M8 16h5']].map(([id,l,d])=>html`<button key=${id} class=${tab===id?'on':''} onClick=${()=>go(id)}><svg viewBox="0 0 24 24"><path d=${d}/></svg>${l}</button>`)}</nav>
+   <nav class="bottom">${[['map','Map','M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z'],['forecast','Forecast','M3 17l5-6 4 4 8-9'],...(grid?[['assets','Assets','M13 2 4 14h7l-1 8 9-12h-7z']]:[]),['rain','Rain','M12 3s6 7 6 11a6 6 0 0 1-12 0c0-4 6-11 6-11z'],['news','News','M3 6h18v12H3zM10 9l5 3-5 3z'],['sources','Sources','M5 4h14v16H5zM8 8h8M8 12h8M8 16h5']].map(([id,l,d])=>html`<button key=${id} class=${tab===id?'on':''} onClick=${()=>go(id)}><svg viewBox="0 0 24 24"><path d=${d}/></svg>${l}</button>`)}</nav>
   </div>`}
 ReactDOM.createRoot(document.getElementById('root')).render(html`<${App}/>`);
 })();
