@@ -355,6 +355,14 @@ body.mapfs-on{overflow:hidden}
 .wleg .l-go{background:#2fae5b}.wleg .l-iffy{background:#e0a419}.wleg .l-no{background:#d63a3a}.wleg .l-wet{background:#4a7fd6}.wleg .l-nt{background:#8a94a3}
 .more>summary{cursor:pointer;list-style:none}.more .card{background:none!important;border:0!important;box-shadow:none!important;padding:0;backdrop-filter:none}
 @media (max-width:420px){.nc-temp{font-size:72px}.nc-tile b{font-size:19px}.nc-tile{padding:8px}}
+
+/* bottom tabs: bright, high contrast, readable outdoors (Dec 6) */
+nav.bottom{background:#0a1424!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;border-top:3px solid #7cc7ff!important;box-shadow:0 -6px 20px rgba(0,0,0,.6)!important;padding:8px 6px calc(8px + env(safe-area-inset-bottom))!important;gap:4px}
+nav.bottom button{flex:1 1 0;max-width:120px;color:#ffffff!important;font-size:13.5px!important;font-weight:800!important;letter-spacing:.01em;gap:4px!important;padding:7px 2px!important;border-radius:14px;min-height:58px;justify-content:center;text-shadow:none!important}
+nav.bottom svg{width:27px!important;height:27px!important;stroke-width:2.4!important;stroke-linecap:round;stroke-linejoin:round}
+nav.bottom button.on{background:#7cc7ff!important;color:#04101f!important;box-shadow:0 0 0 2px #ffffff inset,0 0 14px rgba(124,199,255,.75)}
+nav.bottom button:active{transform:scale(.96)}
+.app{padding-bottom:110px!important}
 </style>
 </head>
 <body>
@@ -1508,7 +1516,7 @@ function App(){
   const [layers,setLayers]=useState(()=>({sat:true,wx:true,lines:GRIDON,gas:GRIDON,mes:true}));
   useEffect(()=>{if(ready&&LIVE&&(grid||prod==='off')&&!window.__LG){window.__LG=1;liveGrid().then(()=>setLg(v=>v+1)).catch(e=>{window.__LGE=String(e)})}},[ready,grid,prod]);
   useEffect(()=>{try{localStorage.setItem('okgw-grid2',grid?'1':'0')}catch(e){}setLayers(l=>({...l,lines:grid,gas:grid}))},[grid]);
-  const [tab,setTab]=useState('map'),[atab,setAtab]=useState('lines');
+  const [tab,setTab]=useState('now'),[atab,setAtab]=useState('lines');
   const recRef=useRef(null),dictBase=useRef(''),submitRef=useRef(null),voiceRef=useRef(null);
   useEffect(()=>{(WDP=WeatherDataProvider.detect()).init().then(()=>{try{trackCells();stormImpacts();window.__CELLS=CELLS;window.__M=MOTION;window.__IMP=IMPACTS}catch(e){window.__TE=String(e)};setReady(true)}).catch(e=>setErr('Could not decode the embedded weather snapshot in this browser.'))},[]);
   window.__select=it=>{setSel(it)};
@@ -1687,7 +1695,7 @@ Never mention power lines, kV, substations, plants, compressors or the grid unle
     <p class="note">Snapshot taken Dec 5 2026 at about 4:50 PM CST. This page cannot fetch live data; a hosted version would poll the endpoints above. Risk % is a screening index, not an official forecast product.</p>
    </details>
    <div class="foot">Weather Intelligence · Home zone Bradley, OK · ${LIVE?"Live data":"Data snapshot Dec 5 2026"}</div>
-   <nav class="bottom">${[['now','Now','M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zm0 4v4l3 2'],['map','Radar','M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z'],['drone','Wind','M3 8h11a3 3 0 1 0-3-3M3 12h15a3 3 0 1 1-3 3M3 16h7'],['gauge','Rain','M12 3s6 7 6 11a6 6 0 0 1-12 0c0-4 6-11 6-11z'],...(LIVE?[['desk','Storms','M13 2 4 14h7l-1 8 9-12h-7z']]:[['more','More','M5 12h.01M12 12h.01M19 12h.01']]),...(grid?[['assets','Assets','M5 4h14v16H5zM8 8h8M8 12h8M8 16h5']]:[])].map(([id,l,d])=>html`<button key=${id} class=${tab===id?'on':''} onClick=${()=>go(id)}><svg viewBox="0 0 24 24"><path d=${d}/></svg>${l}</button>`)}</nav>
+   <nav class="bottom">${[['now','Now','M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zm0 4v4l3 2'],['map','Radar','M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z'],['drone','Wind','M3 8h11a3 3 0 1 0-3-3M3 12h15a3 3 0 1 1-3 3M3 16h7'],['gauge','Rain','M12 3s6 7 6 11a6 6 0 0 1-12 0c0-4 6-11 6-11z'],...(LIVE?[['desk','Storms','M13 2 4 14h7l-1 8 9-12h-7z']]:[['more','More','M5 12h.5M12 12h.5M19 12h.5']]),...(grid?[['assets','Assets','M5 4h14v16H5zM8 8h8M8 12h8M8 16h5']]:[])].map(([id,l,d])=>html`<button key=${id} class=${tab===id?'on':''} onClick=${()=>go(id)}><svg viewBox="0 0 24 24"><path d=${d}/></svg>${l}</button>`)}</nav>
   </div>`}
 ReactDOM.createRoot(document.getElementById('root')).render(html`<${App}/>`);
 })();
