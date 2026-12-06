@@ -472,7 +472,7 @@ function MapView({setLayers,h,sel,setSel,layers,assetRisk,prod='off',fm=15,desk=
     g.fillStyle='#04070d';g.fillRect(0,0,w,H);
     const [sx0,sy0]=P(BOX.w,BOX.n),[sx1,sy1]=P(BOX.e,BOX.s);
     if(!(SAT&&layers.sat)&&BMAP){g.drawImage(BMAP,sx0,sy0,sx1-sx0,sy1-sy0)}
-    else if(SAT&&layers.sat){g.save();g.filter='saturate(.85) contrast(1.02) brightness(.7)';g.drawImage(SAT,sx0,sy0,sx1-sx0,sy1-sy0);g.restore();
+    else if(SAT&&layers.sat){g.save();g.filter='saturate(.8) contrast(1.05) brightness(.66)';g.drawImage(SAT,sx0,sy0,sx1-sx0,sy1-sy0);if(LIVE){const zs=clamp(Math.round(Math.log2(360*w*k/(256*(BOX.e-BOX.w))))+1,8,14);drawTiles(g,P,BOX,'esri',zs,()=>setTtick(v=>v+1),1)}g.restore();
       const vg=g.createRadialGradient(w/2,H/2,Math.min(w,H)*.35,w/2,H/2,Math.max(w,H)*.75);vg.addColorStop(0,'rgba(2,6,14,0)');vg.addColorStop(1,'rgba(2,6,14,.55)');g.fillStyle=vg;g.fillRect(0,0,w,H)}
     else{g.strokeStyle='#0d1a30';g.lineWidth=1;for(let lo=-98.3;lo<-97;lo+=.1){const [x]=P(lo,35);g.beginPath();g.moveTo(x,0);g.lineTo(x,H);g.stroke()}
       for(let la=34.4;la<35.4;la+=.1){const [,y]=P(-98,la);g.beginPath();g.moveTo(0,y);g.lineTo(w,y);g.stroke()}}
@@ -496,7 +496,7 @@ function MapView({setLayers,h,sel,setSel,layers,assetRisk,prod='off',fm=15,desk=
           for(let y=0;y<N;y++)for(let x=0;x<N;x++){const r=bil(k=>fv(k,t),x/(N-1)*10,y/(N-1)*10,11)/100;const col=smoothColor(rateDbz(r));if(col){const e=Math.min(x,y,N-1-x,N-1-y)/14;col[3]=Math.round(col[3]*clamp(e));id.data.set(col,(y*N+x)*4)}}
           x2.putImageData(id,0,0);return c});[bx0,by0]=P(LO-.42,LA+.35);[bx1,by1]=P(LO+.42,LA-.35)}
       g.save();g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.globalAlpha=.9;if(!isRad)g.filter='blur(2px)';g.drawImage(img,bx0,by0,bx1-bx0,by1-by0);g.restore()}
-    if(dark&&ROADS){g.save();g.globalCompositeOperation='screen';g.globalAlpha=.9;g.drawImage(ROADS,sx0,sy0,sx1-sx0,sy1-sy0);g.restore()}
+    if(LIVE&&layers.sat){const zr=clamp(Math.round(Math.log2(360*w*k/(256*(BOX.e-BOX.w))))+1,8,13);g.save();drawTiles(g,P,BOX,'trn',zr,()=>setTtick(v=>v+1),.8);g.globalCompositeOperation='screen';drawTiles(g,P,BOX,'dkr',zr,()=>setTtick(v=>v+1),1);g.restore()}else if(ROADS){g.save();g.globalCompositeOperation='screen';g.globalAlpha=dark?.9:.85;g.drawImage(ROADS,sx0,sy0,sx1-sx0,sy1-sy0);g.restore()}
     // ring
     g.save();g.beginPath();for(let a=0;a<=64;a++){const th=a/64*2*Math.PI;const [x,y]=P(LO+R20LON*Math.cos(th),LA+R20LAT*Math.sin(th));a?g.lineTo(x,y):g.moveTo(x,y)}
     g.setLineDash([5,5]);g.strokeStyle='rgba(235,240,248,.55)';g.lineWidth=1.3;g.stroke();g.restore();
@@ -1161,14 +1161,14 @@ function RemoteMap({zone,win,setWin,prod='off',fm=15,desk=null,ov={},r:rIn,tv=nu
       let s=0,W=0;best.forEach(([d,i])=>{const wt=1/Math.max(1,d)**2;s+=dq(NRV[i*NRB+k])*wt;W+=wt});out[y*G+x]=W?s/W:0}
     return {G,GHh,out}},[zone.lat,zone.lon,win]);
   const live=WDP&&WDP.mode==='live';const tiles=useRef(new Map());const zd_alerts=useRef(null);zd_alerts.current=window.__zpoly||null;
-  useEffect(()=>{if(!live)return;const z=9;const [x0,y0]=tileXY(B.w,B.n,z),[x1,y1]=tileXY(B.e,B.s,z);
+  useEffect(()=>{if(!live)return;const z=10;const [x0,y0]=tileXY(B.w,B.n,z),[x1,y1]=tileXY(B.e,B.s,z);
     for(let x=Math.floor(x0);x<=Math.floor(x1);x++)for(let y=Math.floor(y0);y<=Math.floor(y1);y++)['esri','mrms'].forEach(t=>{const key=t+z+'/'+x+'/'+y;if(tiles.current.has(key))return;const im=new Image();
-      im.onload=()=>setTick(v=>v+1);im.src=t==='esri'?`https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/${z}/${y}/${x}`:LIVE_EP.mrmsTile(win==='h8'?'q2-n1p':win==='h48'?'q2-p48h':'q2-p24h',z,x,y);tiles.current.set(key,{im,x,y,z,t})})},[zone.lat,zone.lon,win,live]);
+      im.onload=()=>setTick(v=>v+1);im.src=t==='esri'?`https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${z}/${y}/${x}`:LIVE_EP.mrmsTile(win==='h8'?'q2-n1p':win==='h48'?'q2-p48h':'q2-p24h',z,x,y);tiles.current.set(key,{im,x,y,z,t})})},[zone.lat,zone.lon,win,live]);
   useEffect(()=>{const c=ref.current;if(!c)return;const dpr=Math.min(2,window.devicePixelRatio||1);c.width=w*dpr;c.height=H*dpr;const g=c.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);
     const bg=g.createLinearGradient(0,0,w,H);bg.addColorStop(0,'#0a1424');bg.addColorStop(1,'#04070d');g.fillStyle=bg;g.fillRect(0,0,w,H);
     g.strokeStyle='rgba(124,199,255,.07)';g.lineWidth=1;for(let lo=Math.ceil(B.w*10)/10;lo<B.e;lo+=.1){const [x]=P(lo,zone.lat);g.beginPath();g.moveTo(x,0);g.lineTo(x,H);g.stroke()}for(let la=Math.ceil(B.s*10)/10;la<B.n;la+=.1){const [,y]=P(zone.lon,la);g.beginPath();g.moveTo(0,y);g.lineTo(w,y);g.stroke()}
     if(live){for(const T of tiles.current.values()){if(!T.im.complete||!T.im.naturalWidth)continue;if(T.t==='mrms'&&prod!=='off'&&prod!=='mrms')continue;const n=2**T.z,lon0=T.x/n*360-180,lon1=(T.x+1)/n*360-180,lat=yy=>Math.atan(Math.sinh(Math.PI*(1-2*yy/n)))*180/Math.PI;
-      const [ax,ay]=P(lon0,lat(T.y)),[bx,by]=P(lon1,lat(T.y+1));g.globalAlpha=T.t==='mrms'?.75:1;g.drawImage(T.im,ax,ay,bx-ax,by-ay);g.globalAlpha=1}}
+      const [ax,ay]=P(lon0,lat(T.y)),[bx,by]=P(lon1,lat(T.y+1));g.globalAlpha=T.t==='mrms'?.75:1;if(T.t==='esri')g.filter='saturate(.8) brightness(.66)';g.drawImage(T.im,ax,ay,bx-ax,by-ay);g.filter='none';g.globalAlpha=1}}
     if(live&&prod==='tv'){drawTv(g,P,B,tv,fp)}
     else if(live&&prod!=='off'&&prod!=='mrms'){const z=clamp(Math.round(Math.log2(360*w/(256*(B.e-B.w)))),5,10);drawTiles(g,P,B,rLayer(prod,fm),z,()=>setTick(v=>v+1),.85)}
     if(live){const zr=clamp(Math.round(Math.log2(360*w/(256*(B.e-B.w)))),5,11);drawTiles(g,P,B,'trn',zr,()=>setTick(v=>v+1),.85);drawTiles(g,P,B,'dkr',zr,()=>setTick(v=>v+1),1);(zd_alerts.current||[]).forEach(wr=>{g.save();g.beginPath();wr.ring.forEach((p,i)=>{const [x,y]=P(p[0],p[1]);i?g.lineTo(x,y):g.moveTo(x,y)});g.closePath();g.lineWidth=2;g.strokeStyle=wr.tor?'#ff3b4e':'#ffb02e';g.stroke();g.restore()});drawLiveOverlays(g,P,w,H,desk,ov)}
@@ -1257,7 +1257,7 @@ function App(){
   useEffect(()=>{if(!tvPlay||prod!=='tv'||!tv.fields.length)return;let hold=0;const n=tv.fields.length;const id=setInterval(()=>{setFp(v=>{if(v>=n-1){if(++hold<14)return v;hold=0;return 0}return Math.min(n-1,+(v+.125).toFixed(3))})},90);return ()=>clearInterval(id)},[tvPlay,prod,tv.fields.length]);const zr=useRain(zone?zone.lat:LA,zone?zone.lon:LO,zone?zone.name:'Bradley, OK');const remote=!!zone;const [answer,setAnswer]=useState(''),[busy,setBusy]=useState(false),[chips,setChips]=useState([]);const capRef=useRef({});
   const [caps,setCaps]=useState({sample:false,tts:false,mic:false}),[live,setLive]=useState(false),[speakOn,setSpeakOn]=useState(false);
   const [grid,setGrid]=useState(()=>{try{return localStorage.getItem('okgw-grid')==='1'}catch(e){return false}});GRIDON=grid;
-  const [layers,setLayers]=useState(()=>({sat:false,wx:true,lines:GRIDON,gas:GRIDON,mes:true}));
+  const [layers,setLayers]=useState(()=>({sat:true,wx:true,lines:GRIDON,gas:GRIDON,mes:true}));
   useEffect(()=>{try{localStorage.setItem('okgw-grid',grid?'1':'0')}catch(e){}setLayers(l=>({...l,lines:grid,gas:grid}))},[grid]);
   const [tab,setTab]=useState('map'),[atab,setAtab]=useState('lines');
   const recRef=useRef(null),dictBase=useRef(''),submitRef=useRef(null);
