@@ -378,6 +378,10 @@ nav.bottom button:active{transform:scale(.96)}
 .tvframe iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .card.news{margin-top:14px}
 nav.bottom button{font-size:12.5px!important;padding:7px 0!important}
+/* iPhone home-screen: keep content below the clock/notch */
+.app{padding-top:calc(22px + env(safe-area-inset-top))!important}
+body::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area-inset-top);background:#0a1424;z-index:9999;pointer-events:none}
+.dl-key{display:flex;flex-wrap:wrap;gap:4px 14px;margin:-4px 0 6px;font-size:12px;opacity:.9}.dl-key span,.dl-c small span{white-space:nowrap}.dl-c small{display:flex;flex-wrap:wrap;gap:2px 12px}
 </style>
 </head>
 <body>
@@ -1434,9 +1438,9 @@ function NowCard({W,place,onPlace,refresh}){
     <div class="nc-tile"><span>Last 24 h</span><b>${in2(r.h24)}</b><em>${r.f24!=null?'next 24 h '+in2(r.f24):''}</em></div>
    </div></section>`}
 function DayList({W}){if(!W||W.error||!W.days||!W.days.length)return null;
-  return html`<section class="card days" id="forecast"><h2>${W.days.length>=7?'7-Day':W.days.length+'-Day'} Forecast <em>${W.src==='live'?'live':'saved Dec 5 data'} · 💧 chance · rain expected · 💨 wind g gust mph</em></h2>
+  return html`<section class="card days" id="forecast"><h2>${W.days.length>=7?'7-Day':W.days.length+'-Day'} Forecast <em>${W.src==='live'?'live':'saved Dec 5 data'}</em></h2><p class="dl-key"><span>💧 rain chance</span><span>💨 wind / gusts mph</span></p>
    ${W.days.map((d,i)=>html`<div class="dl" key=${d.s}><b class="dl-n">${d.name}</b><${WxIcon} k=${d.icon[0]} size=${30}/>
-     <span class="dl-c">${d.icon[1]}<small>💧 ${d.pop}%${i===0?(W.rain.today!=null?' · '+fmt(W.rain.today)+'" so far':''):(d.rain!=null&&d.rain>=0.005?' · '+fmt(d.rain)+'"':'')} · 💨 ${d.ws} g${d.wg}</small></span>
+     <span class="dl-c">${d.icon[1]}<small><span>💧 ${d.pop}%</span>${i===0?(W.rain.today!=null&&html`<span>${fmt(W.rain.today)}" so far</span>`):(d.rain!=null&&d.rain>=0.005&&html`<span>${fmt(d.rain)}" rain</span>`)}<span>💨 ${d.ws} / ${d.wg}</span></small></span>
      <span class="dl-t"><b>${d.hi}°</b> ${d.lo}°</span></div>`)}
    ${W.days.length<7&&html`<p class="note">The saved Dec 5 data covers ${W.days.length} days. The live app shows 7 days.</p>`}</section>`}
 function HourStrip({W}){if(!W||W.error||!W.H||!W.H.length)return null;const rows=W.H.filter(x=>x.tl>W.nowL-HR).slice(0,24);
