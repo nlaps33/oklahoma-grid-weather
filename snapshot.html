@@ -489,7 +489,7 @@ const IMGC=new Map();
 (async()=>{try{const b64=document.getElementById('bgimg').textContent.trim();const blob=new Blob([Uint8Array.from(atob(b64),c=>c.charCodeAt(0))],{type:'image/jpeg'});
   let im;try{im=await createImageBitmap(blob)}catch(e){im=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src='data:image/jpeg;base64,'+b64})}
   const c=document.getElementById('bgc');const draw=()=>{const dpr=Math.min(2,devicePixelRatio||1),W=innerWidth,H=innerHeight;c.width=W*dpr;c.height=H*dpr;const g=c.getContext('2d');
-    const sc=Math.max(W/im.width,H/im.height),dw=im.width*sc,dh=im.height*sc;g.setTransform(dpr,0,0,dpr,0,0);try{g.filter='brightness(1.3) contrast(1.12) saturate(1.15)'}catch(e){}g.drawImage(im,(W-dw)*.62,(H-dh)*.4,dw,dh)};
+    const sc=Math.max(W/im.width,H/im.height),dw=im.width*sc,dh=im.height*sc;g.setTransform(dpr,0,0,dpr,0,0);try{g.filter='brightness(1.3) contrast(1.12) saturate(1.15)'}catch(e){}const fx=Math.max(W-dw,Math.min(0,W/2-dw*(980/1361)));g.drawImage(im,fx,(H-dh)*.4,dw,dh)};
   draw();addEventListener('resize',draw)}catch(e){}})();
 function overlayImg(key,make){if(IMGC.has(key))return IMGC.get(key);const c=make();IMGC.set(key,c);if(IMGC.size>140)IMGC.delete(IMGC.keys().next().value);return c}
 function MapView({setLayers,h,sel,setSel,layers,assetRisk,prod='off',fm=15,desk=null,ov={},lalerts=null,tv=null,fp=0}){const [ttick,setTtick]=useState(0),[fs,setFs]=useState(false);useEffect(()=>{document.body.classList.toggle('mapfs-on',fs)},[fs]);
