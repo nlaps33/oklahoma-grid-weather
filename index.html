@@ -372,6 +372,12 @@ nav.bottom button:active{transform:scale(.96)}
 .card:not(.mapwide),.hero{background:rgba(236,242,250,.50)!important;backdrop-filter:blur(4px) saturate(1.15)!important;-webkit-backdrop-filter:blur(4px) saturate(1.15)!important}
 .card.mapwide{background:rgba(10,16,28,.35)!important;backdrop-filter:blur(2px)!important;-webkit-backdrop-filter:blur(2px)!important}
 .alert.off{background:rgba(10,16,28,.45)!important}
+
+.tvpick{display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px}.tvpick .chip{flex:none;font-size:14px!important;padding:9px 13px!important;font-weight:700}
+.tvframe{position:relative;width:100%;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#000;box-shadow:0 6px 20px rgba(0,0,0,.45)}
+.tvframe iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.card.news{margin-top:14px}
+nav.bottom button{font-size:12.5px!important;padding:7px 0!important}
 </style>
 </head>
 <body>
@@ -1180,24 +1186,23 @@ const STATIONS=[
  {id:'foxw',call:'FOX Weather',ch:'24/7',team:'National live weather stream',net:'Streaming',col:'#b9dcff',live:'https://www.foxweather.com/local-weather/oklahoma/oklahoma-city',yt:YT('FOX Weather live',YTLIVE),clips:YT('FOX Weather Oklahoma',NEWEST)}];
 const CLIPS=[['Bradley, OK storms','Bradley Oklahoma storm'],['Grady County tornado','Grady County Oklahoma tornado'],['Chickasha weather','Chickasha weather'],['McClain County storms','McClain County Oklahoma storm'],['Oklahoma flooding','Oklahoma flooding'],['Storm chaser live OK','Oklahoma storm chaser live']];
 function YT(q,sp){return 'https://www.youtube.com/results?search_query='+encodeURIComponent(q)+(sp?'&sp='+sp:'')}
-function NewsStation(){const [cur,setCur]=useState(STATIONS[0]);const rail=useRef();
-  const scroll=d=>{const r=rail.current;r&&r.scrollBy({left:d*r.clientWidth*.8,behavior:'smooth'})};
-  return html`<section class="card news" id="news"><h2>Weather News Station <em>live coverage & latest clips · opens in a new tab</em></h2>
-   <div class="newsgrid">
-    <div class="tv" style=${{'--sc':cur.col}}>
-     <div class="tvscreen"><div class="tvsweep"></div><div class="tvrings"></div>
-      <div class="tvtop"><span class="live">● LIVE</span><span class="tvnet">${cur.net} · Ch ${cur.ch}</span></div>
-      <div class="tvcall">${cur.call}</div><div class="tvteam">${cur.team}</div>
-      <div class="tvticker"><span>TORNADO WATCH 708 until 10 PM CST · FLOOD WATCH until 2 AM CST Sun · Heavy storms Grady, McClain, Garvin counties · Bradley rain next 48 h ${'~'}3 in (model) · </span></div></div>
-     <div class="tvbtns"><a class="tvb main" href=${cur.live} target="_blank" rel="noopener">▶ Watch ${cur.call} weather</a><a class="tvb" href=${cur.yt} target="_blank" rel="noopener">YouTube live</a><a class="tvb" href=${cur.clips} target="_blank" rel="noopener">Latest clips</a></div>
-    </div>
-    <div class="side">
-     <div class="railhead"><b>Stations</b><span><button class="icon-btn" onClick=${()=>scroll(-1)} aria-label="Previous stations">‹</button> <button class="icon-btn" onClick=${()=>scroll(1)} aria-label="Next stations">›</button></span></div>
-     <div class="rail" ref=${rail} onKeyDown=${e=>{if(e.key==='ArrowRight')scroll(1);if(e.key==='ArrowLeft')scroll(-1)}}>${STATIONS.map(st=>html`<button key=${st.id} class=${'stn'+(cur.id===st.id?' on':'')} style=${{'--sc':st.col}} onClick=${()=>setCur(st)}><span class="stch">${st.ch}</span><b>${st.call}</b><small>${st.team}</small></button>`)}</div>
-     <div class="railhead" style=${{marginTop:'12px'}}><b>Storm clips near Bradley</b></div>
-     <div class="clips">${CLIPS.map(([l,q])=>html`<a key=${l} class="clip" href=${YT(q,NEWEST)} target="_blank" rel="noopener"><span class="cplay">▶</span>${l}</a>`)}</div>
-     <p class="note">Station video can't play inside this page (outside players are blocked here), so each button opens the station's live stream, YouTube or newest clips in a new tab.</p>
-    </div></div></section>`}
+const TVS=[
+ {id:'kfor',call:'KFOR 4',team:'4Warn Storm Team',yt:'UCEUYiWFyzpEBMZ3aG7ud7xg',site:'https://kfor.com/weather/'},
+ {id:'koco',call:'KOCO 5',team:'First Alert Weather',yt:'UCoIhMkbeDRBImkGiA5mZp5A',site:'https://www.koco.com/weather'},
+ {id:'n9',call:'News 9',team:'News 9 Weather',yt:'UCWS9zYabWoXHsopIwnJnyoQ',site:'https://www.news9.com/weather'},
+ {id:'fox25',call:'FOX 25',team:'KOKH FOX 25',yt:'UCthvmvq3r_FLYGpBvvEqn8Q',site:'https://okcfox.com/weather'},
+ {id:'nws',call:'NWS Norman',team:'Official briefings',yt:'UCacncsbh_AhMe-CUmEMzmTg',site:'https://www.weather.gov/oun/'},
+ {id:'foxw',call:'FOX Weather',team:'Live 24/7',live:'wt6SIE7BXS8',yt:'UC1FbPiXx59_ltnFVx7IxWow',site:'https://www.foxweather.com/'}];
+const tvSrc=st=>(st.live?'https://www.youtube.com/embed/'+st.live+'?':'https://www.youtube.com/embed/videoseries?list=UU'+st.yt.slice(2)+'&')+'playsinline=1&rel=0&modestbranding=1';
+function NewsStation(){const [cur,setCur]=useState(()=>{try{return TVS.find(x=>x.id===localStorage.getItem('okgw-tv'))||TVS[0]}catch(e){return TVS[0]}});
+  const pick=st=>{setCur(st);try{localStorage.setItem('okgw-tv',st.id)}catch(e){}};
+  return html`<section class="card news" id="news"><h2>Local TV Weather <em>${LIVE?'plays right here · tap a station':'saved copy'}</em></h2>
+   <div class="tvpick">${TVS.map(st=>html`<button key=${st.id} class=${'chip'+(cur.id===st.id?' on':'')} onClick=${()=>pick(st)}>${st.live?'🔴 ':''}${st.call}</button>`)}</div>
+   ${LIVE?html`<div class="tvframe"><iframe key=${cur.id} src=${tvSrc(cur)} title=${cur.call+' weather video'} allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" loading="lazy"></iframe></div>
+     <p class="note"><b>${cur.call}</b> · ${cur.live?'live stream, 24/7':'newest videos first; when the station goes live for severe weather, the live show is at the top. Tap the list icon in the player to pick another video.'}</p>`
+    :html`<p class="note">Video can't play inside this saved Claude copy. Open <a href="https://nlaps33.github.io/oklahoma-grid-weather/#news" target="_blank" rel="noopener">the live app</a> to watch here, or open ${cur.call} on YouTube:</p>
+     <a class="tvb main" href=${'https://www.youtube.com/channel/'+cur.yt+'/videos'} target="_blank" rel="noopener">▶ ${cur.call} on YouTube</a>`}
+  </section>`}
 
 
 function chipsFrom(cap){const c=[];const f=cap.fc,st=cap.storms,w=cap.warn,r=cap.rain,k=cap.rank;
@@ -1529,6 +1534,7 @@ function App(){
   const recRef=useRef(null),dictBase=useRef(''),submitRef=useRef(null),voiceRef=useRef(null);
   useEffect(()=>{(WDP=WeatherDataProvider.detect()).init().then(()=>{try{trackCells();stormImpacts();window.__CELLS=CELLS;window.__M=MOTION;window.__IMP=IMPACTS}catch(e){window.__TE=String(e)};setReady(true)}).catch(e=>setErr('Could not decode the embedded weather snapshot in this browser.'))},[]);
   window.__select=it=>{setSel(it)};
+  useEffect(()=>{if(!ready)return;const h=(location.hash||'').slice(1);if(/^[a-z]+$/.test(h))setTimeout(()=>{const el=document.getElementById(h);el&&el.scrollIntoView({block:'start'});setTab(h)},600)},[ready]);
   const S=useMemo(()=>ready&&sel?seriesFor(sel):null,[ready,sel]);
   const ranks=useMemo(()=>{if(!ready)return [];return D.segs.filter(s=>s.kv===138).map(s=>{const L=lineSeries(s).slice(NOW,NOW+49);const pk=L.reduce((a,x,i)=>x.risk>a.v?{v:x.risk,i}:a,{v:-1,i:0});
     return {id:s.id,owner:s.owner||'not listed',from:s.a||'(unnamed in HIFLD)',to:s.b||'(unnamed in HIFLD)',from_public_vertex:!s.a||/^(UNKNOWN|TAP)/.test(s.a),to_public_vertex:!s.b||/^(UNKNOWN|TAP)/.test(s.b),direct_cell_impact_min:IMPACTS['seg:'+s.id]?IMPACTS['seg:'+s.id].m:null,miles:s.len,closest_mi_to_bradley:s.near,peak_risk_pct:pk.v,peak_time:cst(pk.i).day+' '+cst(pk.i).hm,rain_in:+fmt(Math.max(...L.map(x=>x.rain))),gust:Math.round(Math.max(...L.map(x=>x.wg)))}}).sort((a,b)=>(a.direct_cell_impact_min??999)-(b.direct_cell_impact_min??999)||b.peak_risk_pct-a.peak_risk_pct)},[ready]);
@@ -1677,10 +1683,10 @@ Never mention power lines, kV, substations, plants, compressors or the grid unle
       <p class="note foot">${PUBV} Endpoint names shown as TAP### or UNKNOWN### are withheld in public HIFLD data (CEII). The dot is a public line vertex, not a verified substation; identifying it requires the HIFLD/EIA GIS layer.</p></section>`}
 `}
    <${RainGauge} W=${W}/>
+   <${NewsStation}/>
    ${LIVE&&html`<${StormDesk} zone=${place} desk=${desk} model=${zr}/>`}
-   <details class="card more" id="more"><summary><h2 style=${{display:'inline'}}>More</h2> <em class="note">compare places · TV weather · grid layer · sources</em></summary>
+   <details class="card more" id="more"><summary><h2 style=${{display:'inline'}}>More</h2> <em class="note">compare places · grid layer</em></summary>
     <${Rainfall} places=${places} setPlaces=${setPlaces} sel=${sel} setSel=${setSel} go=${go}/>
-    <div style=${{marginTop:'14px'}}><${NewsStation}/></div>
     <div class="layers" style=${{marginTop:'14px'}}><button class=${'chip gridt'+(grid?' on':'')} onClick=${()=>setGrid(g=>!g)} aria-pressed=${grid} title="Optional power-grid overlay (lines, substations, plants)">${grid?'Power-grid layer on':'Show power-grid layer'}</button>${!LIVE&&L('mes','Mesonet stations')}</div>
    </details>
    <details class="card src" style=${{marginTop:'14px'}} id="sources"><summary><h2 style=${{display:'inline'}}>Data sources & notes</h2> <em class="note">tap to open</em></summary>
@@ -1704,7 +1710,7 @@ Never mention power lines, kV, substations, plants, compressors or the grid unle
     <p class="note">Snapshot taken Dec 5 2026 at about 4:50 PM CST. This page cannot fetch live data; a hosted version would poll the endpoints above. Risk % is a screening index, not an official forecast product.</p>
    </details>
    <div class="foot">Weather Intelligence · Home zone Bradley, OK · ${LIVE?"Live data":"Data snapshot Dec 5 2026"}</div>
-   <nav class="bottom">${[['now','Now','M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zm0 4v4l3 2'],['map','Radar','M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z'],['drone','Wind','M3 8h11a3 3 0 1 0-3-3M3 12h15a3 3 0 1 1-3 3M3 16h7'],['gauge','Rain','M12 3s6 7 6 11a6 6 0 0 1-12 0c0-4 6-11 6-11z'],...(LIVE?[['desk','Storms','M13 2 4 14h7l-1 8 9-12h-7z']]:[['more','More','M5 12h.5M12 12h.5M19 12h.5']]),...(grid?[['assets','Assets','M5 4h14v16H5zM8 8h8M8 12h8M8 16h5']]:[])].map(([id,l,d])=>html`<button key=${id} class=${tab===id?'on':''} onClick=${()=>go(id)}><svg viewBox="0 0 24 24"><path d=${d}/></svg>${l}</button>`)}</nav>
+   <nav class="bottom">${[['now','Now','M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zm0 4v4l3 2'],['map','Radar','M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z'],['drone','Wind','M3 8h11a3 3 0 1 0-3-3M3 12h15a3 3 0 1 1-3 3M3 16h7'],['gauge','Rain','M12 3s6 7 6 11a6 6 0 0 1-12 0c0-4 6-11 6-11z'],['news','News','M3 6h18v12H3zM10 9l5 3-5 3z'],...(LIVE?[['desk','Storms','M13 2 4 14h7l-1 8 9-12h-7z']]:[['more','More','M5 12h.5M12 12h.5M19 12h.5']]),...(grid?[['assets','Assets','M5 4h14v16H5zM8 8h8M8 12h8M8 16h5']]:[])].map(([id,l,d])=>html`<button key=${id} class=${tab===id?'on':''} onClick=${()=>go(id)}><svg viewBox="0 0 24 24"><path d=${d}/></svg>${l}</button>`)}</nav>
   </div>`}
 ReactDOM.createRoot(document.getElementById('root')).render(html`<${App}/>`);
 })();
