@@ -367,6 +367,7 @@ nav.bottom button{font-size:12.5px!important;padding:7px 0!important}
 .app{padding-top:calc(22px + env(safe-area-inset-top))!important}
 body::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area-inset-top);background:#0a1424;z-index:9999;pointer-events:none}
 .dl-key{display:flex;flex-wrap:wrap;gap:4px 14px;margin:-4px 0 6px;font-size:12px;opacity:.9}.dl-key span,.dl-c small span{white-space:nowrap}.dl-c small{display:flex;flex-wrap:wrap;gap:2px 12px}
+.nc-hear{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:12px;padding:12px;border:0;border-radius:14px;background:#7cc7ff;color:#04101f;font:800 15px/1 inherit;text-shadow:none;box-shadow:0 0 0 2px #fff inset}
 </style>
 </head>
 <body>
@@ -1408,7 +1409,31 @@ function windAnswer(W,text){const g=droneLimit();if(!W||W.error||!W.H||!W.H.leng
 const WINDHQ=/\b(drone|fly|flying|flyable|hourly|per hour|each hour|by the hour|hour by hour|every hour|best time)\b/i;
 
 /* ---------- components ---------- */
-function NowCard({W,place,onPlace,refresh}){
+/* ---------- Jessica voice (ElevenLabs via a key-safe relay) ---------- */
+const VOICE_DEF='';
+const voiceURL=()=>{try{const u=new URLSearchParams(location.search).get('voice');if(u&&/^https:\/\/[\w.-]+\.workers\.dev(\/[\w\/-]*)?$/.test(u))localStorage.setItem('okgw-voice-url',u);return localStorage.getItem('okgw-voice-url')||VOICE_DEF}catch(e){return VOICE_DEF}};
+let jAud=null,jTok=0,jUrl=null,askByVoice=false;
+function silentWav(){const n=400,b=new ArrayBuffer(44+n),v=new DataView(b),w=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i))};w(0,'RIFF');v.setUint32(4,36+n,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,8000,true);v.setUint32(28,8000,true);v.setUint16(32,1,true);v.setUint16(34,8,true);w(36,'data');v.setUint32(40,n,true);for(let i=0;i<n;i++)v.setUint8(44+i,128);let s='';new Uint8Array(b).forEach(x=>s+=String.fromCharCode(x));return 'data:audio/wav;base64,'+btoa(s)}
+function jUnlock(){if(!LIVE||!voiceURL())return;try{if(!jAud){jAud=new Audio();jAud.playsInline=true}if(!jAud.src||jAud.paused){jAud.src=silentWav();const p=jAud.play();p&&p.catch(()=>{})}}catch(e){}}
+const COMPASS={N:'north',NNE:'north-northeast',NE:'northeast',ENE:'east-northeast',E:'east',ESE:'east-southeast',SE:'southeast',SSE:'south-southeast',S:'south',SSW:'south-southwest',SW:'southwest',WSW:'west-southwest',W:'west',WNW:'west-northwest',NW:'northwest',NNW:'north-northwest'};
+const DAYN={Sun:'Sunday',Mon:'Monday',Tue:'Tuesday',Wed:'Wednesday',Thu:'Thursday',Fri:'Friday',Sat:'Saturday'};
+const sayText=t=>String(t).replace(/, OK\b/g,', Oklahoma').replace(/(\d)\s*(?:"|”|″)/g,'$1 inches').replace(/(\d\.\d+)\s*in\b(?!\w)/g,'$1 inches').replace(/°F?/g,' degrees').replace(/\bmph\b/g,'miles per hour').replace(/\b(\d+) g(\d+)\b/g,'$1 gusting $2').replace(/\b(N|NNE|NE|ENE|E|ESE|SE|SSE|S|SSW|SW|WSW|W|WNW|NW|NNW)\b(?= \d)/g,m=>COMPASS[m]).replace(/[💧💨📍⌂✕•·]/gu,', ').replace(/(,\s*)+/g,', ').replace(/\s+/g,' ').trim().slice(0,900);
+async function jSay(t){const u=voiceURL();if(!LIVE||!u)return false;const tok=++jTok;
+  try{const r=await fetch(u,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({text:sayText(t)})});if(!r.ok)throw new Error('voice '+r.status);
+    const bl=await r.blob();if(tok!==jTok)return true;if(!jAud){jAud=new Audio();jAud.playsInline=true}if(jUrl)URL.revokeObjectURL(jUrl);jUrl=URL.createObjectURL(bl);jAud.src=jUrl;await jAud.play();return true}
+  catch(e){console.warn('Jessica voice unavailable',e);return tok!==jTok}}
+function jStop(){jTok++;try{jAud&&jAud.pause()}catch(e){}}
+function rundownText(W,alerts){if(!W||W.error)return 'Weather data is still loading. Try again in a moment.';const c=W.cur,d=W.days||[],r=W.rain||{},p=[],f2=x=>(+x).toFixed(2);
+  p.push(`Here's your weather for ${String(W.name).replace(/, OK$/,', Oklahoma')}.`);
+  if(alerts&&alerts.length)p.push(`Heads up: ${alerts.join(', and ')} in effect.`);
+  if(c)p.push(`Right now it's ${Math.round(c.temp)} degrees and ${String(c.icon[1]).toLowerCase()}, feeling like ${Math.round(c.feels)}. Wind from the ${COMPASS[cardinal(c.wd)]} at ${Math.round(c.ws)}, gusting to ${Math.round(c.wg)} miles per hour.`);
+  if(r.today!=null)p.push(r.today>=0.01?`${f2(r.today)} inches of rain so far today.`:'No rain so far today.');
+  if(r.h24!=null&&r.h24>=0.01)p.push(`The last 24 hours brought ${f2(r.h24)} inches.`);
+  if(r.f24!=null)p.push(r.f24>=0.01?`About ${f2(r.f24)} inches more is expected in the next 24 hours.`:'No rain expected in the next 24 hours.');
+  if(d[0])p.push(`Today's high is ${d[0].hi}, low ${d[0].lo}.`);
+  d.slice(1,3).forEach(x=>p.push(`${DAYN[x.name]||x.name}: ${String(x.icon[1]).toLowerCase()}, high ${x.hi}, low ${x.lo}${x.pop>=30?`, ${x.pop} percent chance of rain`:''}, wind up to ${x.ws}, gusts ${x.wg}.`));
+  return p.join(' ')}
+function NowCard({W,place,onPlace,refresh,onHear}){
   if(!W)return html`<section class="nowcard" id="now"><div class="nc-place">${place.name}</div><p class="nc-src">Loading current weather…</p></section>`;
   if(W.error)return html`<section class="nowcard" id="now"><div class="nc-place">${place.name}</div><p class="nc-src">${W.error}</p><button class="nc-btn" onClick=${refresh}>Try again</button></section>`;
   const c=W.cur,d0=W.days[0],r=W.rain;
@@ -1421,7 +1446,8 @@ function NowCard({W,place,onPlace,refresh}){
     ${c&&html`<div class="nc-tile"><span>Wind</span><b>${cardinal(c.wd)} ${Math.round(c.ws)}<small> mph</small></b><em>gusts ${Math.round(c.wg)} mph</em></div>`}
     <div class="nc-tile"><span>Rain today</span><b>${in2(r.today)}</b><em>since midnight${r.rest>=0.01?' · '+in2(r.rest)+' more expected':''}</em></div>
     <div class="nc-tile"><span>Last 24 h</span><b>${in2(r.h24)}</b><em>${r.f24!=null?'next 24 h '+in2(r.f24):''}</em></div>
-   </div></section>`}
+   </div>
+   ${onHear&&html`<button class="nc-hear" onClick=${onHear}>▶ Hear the weather</button>`}</section>`}
 function DayList({W}){if(!W||W.error||!W.days||!W.days.length)return null;
   return html`<section class="card days" id="forecast"><h2>${W.days.length>=7?'7-Day':W.days.length+'-Day'} Forecast <em>${W.src==='live'?'live':'saved Dec 5 data'}</em></h2><p class="dl-key"><span>💧 rain chance</span><span>💨 wind / gusts mph</span></p>
    ${W.days.map((d,i)=>html`<div class="dl" key=${d.s}><b class="dl-n">${d.name}</b><${WxIcon} k=${d.icon[0]} size=${30}/>
@@ -1514,7 +1540,7 @@ function App(){
   const tvFollow=useRef(true);useEffect(()=>{const n=tv.fields.length;if(n&&!tvPlay&&tvFollow.current)setFp(n-1)},[tv.times&&tv.times.join(),tvPlay]);
   useEffect(()=>{if(tv.fields.length)tvFollow.current=Math.abs(fp-(tv.fields.length-1))<.01},[fp]);
   useEffect(()=>{if(!tvPlay||prod!=='tv'||!tv.fields.length)return;let hold=0;const n=tv.fields.length+((tv.fut||[]).length);const id=setInterval(()=>{setFp(v=>{if(v>=n-1){if(++hold<14)return v;hold=0;return 0}return Math.min(n-1,+(v+.125).toFixed(3))})},90);return ()=>clearInterval(id)},[tvPlay,prod,tv.fields.length,(tv.fut||[]).length]);const zr=useRain(zone?zone.lat:null,zone?zone.lon:null,zone?zone.name:'');const remote=!!zone;const [answer,setAnswer]=useState(''),[busy,setBusy]=useState(false),[chips,setChips]=useState([]);const capRef=useRef({});
-  const [caps,setCaps]=useState({sample:false,tts:false,mic:false}),[live,setLive]=useState(false),[speakOn,setSpeakOn]=useState(false);
+  const [caps,setCaps]=useState({sample:false,tts:false,mic:false}),[live,setLive]=useState(false),[speakOn,setSpeakOn0]=useState(()=>{try{const v=localStorage.getItem('okgw-speak');return v==null?window.OKGW_MODE==='live'&&!!voiceURL():v==='1'}catch(e){return false}});const setSpeakOn=f=>setSpeakOn0(v=>{const n=typeof f==='function'?f(v):f;try{localStorage.setItem('okgw-speak',n?'1':'0')}catch(e){}return n});
   const [grid,setGrid]=useState(()=>{try{return localStorage.getItem('okgw-grid2')==='1'}catch(e){return false}});GRIDON=grid;
   const [layers,setLayers]=useState(()=>({sat:true,wx:true,lines:GRIDON,gas:GRIDON,mes:true}));
   useEffect(()=>{if(ready&&LIVE&&(grid||prod==='off')&&!window.__LG){window.__LG=1;liveGrid().then(()=>setLg(v=>v+1)).catch(e=>{window.__LGE=String(e)})}},[ready,grid,prod]);
@@ -1542,11 +1568,11 @@ function App(){
       d.onState(({state})=>{const l=state==='listening';setLive(l);if(l||!dictOn.current)return;const v=dictBase.current.trim();dictOn.current=0;dictBase.current='';
         if(v)voiceRef.current&&voiceRef.current(v);else setAnswer('I did not catch that. Tap the mic and try again.')})}).catch(()=>{});}
     const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(SR)setCaps(c=>({...c,mic:true}));},[]);
-  function speak(t){if(tts&&speakOn)tts.speak(String(t).slice(0,1500)).catch(()=>{});else if(speakOn&&window.speechSynthesis){speechSynthesis.cancel();speechSynthesis.speak(new SpeechSynthesisUtterance(t))}}
-  function hush(){try{tts&&tts.stop&&tts.stop()}catch(e){}try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}}
+  function speak(t,force){if(!(force||speakOn||askByVoice)||!t)return;hush();jSay(t).then(ok=>{if(ok)return;if(tts)tts.speak(String(t).slice(0,1500)).catch(()=>{});else if(window.speechSynthesis){speechSynthesis.cancel();speechSynthesis.speak(new SpeechSynthesisUtterance(sayText(t)))}})}
+  function hush(){jStop();try{tts&&tts.stop&&tts.stop()}catch(e){}try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}}
   function micClick(){
     if(live){if(dict){dict.stop().catch(()=>{})}else if(recRef.current){try{recRef.current.stop()}catch(e){}}return}
-    const sid=++micSess.current;hush();setQ('');setHeard('');setAnswer('');setChips([]);setOpen(false);
+    const sid=++micSess.current;hush();jUnlock();setQ('');setHeard('');setAnswer('');setChips([]);setOpen(false);
     if(dict){dictBase.current='';dictOn.current=sid;dict.start().catch(e=>{dictOn.current=0;setAnswer('Voice input is not available here. Type your question instead.')});return}
     const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return;
     if(recRef.current){try{recRef.current.abort()}catch(e){}recRef.current=null}
@@ -1558,7 +1584,7 @@ function App(){
     recRef.current=r;setLive(true);try{r.start()}catch(e){done=true;setLive(false);recRef.current=null;setAnswer('Voice input could not start. Type your question instead.')}}
   function onVoice(v){v=cleanSpoken(v);setQ(v);setHeard(v);submitRef.current&&submitRef.current(v,true)}
   voiceRef.current=onVoice;
-  async function submit(text,fromVoice){text=(text??q).trim();if(!text)return;if(!fromVoice)setHeard('');hush();setOpen(false);const hits=search(text);
+  async function submit(text,fromVoice){text=(text??q).trim();if(!text)return;askByVoice=!!fromVoice;if(!fromVoice)jUnlock();if(!fromVoice)setHeard('');hush();setOpen(false);const hits=search(text);
     const placeOf=x=>x?(x.n?{name:placeName(x),lat:x.lat,lon:x.lon}:{name:x.type==='Town'?x.label+', OK':x.label.replace(/ Mesonet.*$/,''),lat:x.lat,lon:x.lon}):null;
     const question=/\?|^(how|what|when|will|is|are|where|which|should|show|rank|tell|give|any)\b/i.test(text)||text.split(/\s+/).length>4;
     capRef.current={};setAlab('');window.__cap=(k,v)=>{capRef.current[k]=v;if(k==='nr'&&v.place){setAlab(v.place);setApl({name:v.place,lat:v.lat,lon:v.lon})}};setApl(null);
@@ -1615,7 +1641,7 @@ Never mention power lines, kV, substations, plants, compressors or the grid unle
     :html`<p>${sel.sub}</p>`;
   return html`<div class="app">
    <header class="top"><div class="brand"><h1>Weather <b>Intelligence</b></h1><p><i></i>${LIVE?'Live':'Saved Dec 5 data'} · ask by voice or text</p></div><div class="spacer"></div>
-     ${caps.tts||window.speechSynthesis?html`<button class=${'icon-btn'+(speakOn?' on':'')} onClick=${()=>{setSpeakOn(v=>!v);if(speakOn){tts&&tts.stop&&tts.stop();window.speechSynthesis&&speechSynthesis.cancel()}}} aria-pressed=${speakOn}>${speakOn?'🔊 On':'🔈 Speak'}</button>`:null}</header>
+     ${caps.tts||window.speechSynthesis?html`<button class=${'icon-btn'+(speakOn?' on':'')} onClick=${()=>{if(speakOn)hush();else jUnlock();setSpeakOn(v=>!v)}} aria-pressed=${speakOn}>${speakOn?'🔊 On':'🔈 Speak'}</button>`:null}</header>
    <form class="search" onSubmit=${e=>{e.preventDefault();open&&sugg[hi]&&!/\s/.test(q.trim())?(setSel(sugg[hi]),setQ(sugg[hi].label),setOpen(false),setAnswer(localAnswer(sugg[hi],seriesFor(sugg[hi]))),setChips(chipsFrom({fc:summaryFor(sugg[hi],seriesFor(sugg[hi]))})),speak(localAnswer(sugg[hi],seriesFor(sugg[hi])))):submit()}}>
      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5b6f90" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
      <input value=${q} onInput=${e=>{setQ(e.target.value);setOpen(true);setHi(0)}} onFocus=${()=>setOpen(true)} onBlur=${()=>setTimeout(()=>setOpen(false),180)}
@@ -1628,13 +1654,13 @@ Never mention power lines, kV, substations, plants, compressors or the grid unle
    ${!LIVE&&html`<div class="snapban">Saved data from Dec 5, 2026. For live weather open <a href="https://nlaps33.github.io/oklahoma-grid-weather/" target="_blank" rel="noopener">the live app</a>.</div>`}
    ${answer&&(()=>{const m=answer.match(/^(.+?[.!?])(\s|$)([\s\S]*)$/);const head=m?m[1]:answer,body=m?m[3].trim():'';
      return html`<div class="answer" aria-live="polite"><div class="anshead"><span class="ai">AI</span><span class="aplace">${alab||sel.label}</span><span class="spacer"></span>
-       <button class="icon-btn" onClick=${()=>{if(tts)tts.speak(answer.slice(0,1500)).catch(()=>{});else if(window.speechSynthesis){speechSynthesis.cancel();speechSynthesis.speak(new SpeechSynthesisUtterance(answer))}}} aria-label="Read answer aloud">🔊 Speak</button>
+       <button class="icon-btn" onClick=${()=>{jUnlock();speak(answer,true)}} aria-label="Read answer aloud">🔊 Speak</button>
        <button class="icon-btn" onClick=${()=>apl?showPlace(apl):alab&&window.__nr.findPlaces(alab)[0]?showPlace((p=>({name:placeName(p),lat:p.lat,lon:p.lon}))(window.__nr.findPlaces(alab)[0])):go('map')}>Show on map</button><button class="icon-btn" onClick=${()=>{setAnswer('');setChips([]);setHeard('')}} aria-label="Dismiss">✕</button></div>
        ${heard&&html`<p class="heard">You said: “${heard}”</p>`}<h3 class="ahl">${busy&&answer==='Thinking…'?html`<span class="dots">Thinking</span>`:head}</h3>${body&&html`<p>${body}</p>`}
        ${chips.length>0&&html`<div class="achips">${chips.map((c,i)=>html`<span key=${i} class=${'achip '+c.k}>${c.t}</span>`)}</div>`}</div>`})()}
    ${remote||LIVE?html`<div class="alerts">${zd.alerts&&zd.alerts.src==='live'?(zd.alerts.items.length?zd.alerts.items.map((z,i)=>html`<div key=${i} class=${'alert '+z.kind}><span class="ab">${z.kind==='warn'?'WARNING':z.kind==='tor'?'WATCH':'ALERT'}</span><b>${z.event}</b><span>${z.until?'until '+new Date(z.until).toLocaleString('en-US',{hour:'numeric',minute:'2-digit',weekday:'short'}):''}</span></div>`):html`<div class="alert off"><span class="ab">NWS</span><b>No active alerts for ${place.name}</b><span>live</span></div>`):html`<div class="alert info"><span class="ab">ALERTS</span><b>${place.name}</b><span class="zr">${zd.alerts?zd.alerts.reason:'Loading…'}</span></div>`}</div>`:html`<div class="alerts">${HAZ.map(z=>html`<div key=${z.k} class=${'alert '+z.k+(h>=z.from&&h<=z.to?'':' off')}><span class="ab">${z.k==='tor'?'WATCH':z.k==='warn'?'WARNING':'FLOOD'}</span><b>${z.label}</b><span>until ${z.until}</span></div>`)}</div>`}
    ${pick?html`<${PlacePicker} mp=${mp} onDone=${()=>{setPick(false);setAp(null);setZone(null);setWtick(t=>t+1)}}/>`:null}
-   <${NowCard} W=${W} place=${place} onPlace=${()=>setPick(v=>!v)} refresh=${()=>setWtick(t=>t+1)}/>
+   <${NowCard} W=${W} place=${place} onPlace=${()=>setPick(v=>!v)} refresh=${()=>setWtick(t=>t+1)} onHear=${()=>{jUnlock();askByVoice=false;speak(rundownText(W,(zd.alerts&&zd.alerts.src==='live'&&zd.alerts.items||[]).map(z=>z.event)),true)}}/>
    ${ap&&html`<button class="backhome" onClick=${()=>{setAp(null);setZone(null);setAnswer('')}}>⌂ Back to ${mp.place.name}</button>`}
    <${DayList} W=${W}/>
    ${remote?html`<section class="card mapwide" id="map"><h2>Rain Map · ${zone.name} <em>tap a window below</em></h2><button class="resetz" onClick=${()=>{setZone(null);setAp(null);setAnswer('')}}>⌂ Back to ${mp.place.name}</button>
