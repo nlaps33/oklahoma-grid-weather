@@ -891,10 +891,11 @@ function useTv(B,on){const [st,setSt]=useState({fields:[],times:[]});
       try{const fr=await rvFrames();const fs=await Promise.all(fr.map(f=>rvField(f,B)));fs.forEach(A=>{if(!A.cv)A.cv=tvBake(A,3)});if(!off)setSt(s=>({...s,fields:fs,times:fr.map(f=>f.time),src:'RainViewer'}))}catch(e2){if(!off)setSt(s=>({...s,err:String(e2)}))}}};
     load();const id=setInterval(load,300000);return ()=>{off=true;clearInterval(id)}},[on,B.w.toFixed(3),B.n.toFixed(3)]);
   useEffect(()=>{if(!on)return;let off=false;const load=async()=>{try{const f=await hrrrFrames(B);if(!off)setSt(s=>({...s,fut:f}))}catch(e){window.__FUE=String(e)}};load();const id=setInterval(load,900000);return ()=>{off=true;clearInterval(id)}},[on,B.w.toFixed(3),B.n.toFixed(3)]);return st}
+let TVFUT=false;
 function drawTv(g,P,B,tv,fp,onl){if(!tv||!tv.fields.length)return false;const n=tv.fields.length,fut=tv.fut||[],m=fut.length;
-  if(m){const [ax,ay]=P(B.w,B.n),[bx,by]=P(B.e,B.s),z=clamp(Math.round(Math.log2(360*(bx-ax)/(256*(B.e-B.w)))),5,8),cb=onl||(()=>{});
-    if(fp>n-1+1e-3){const j=Math.min(m-1,fp-n),j0=Math.floor(j),u=j-j0;g.save();
-      if(j0<0){drawTv(g,P,B,tv,n-1);g.globalAlpha=1;drawTiles(g,P,B,fut[0].layer,z,cb,.82*(u))}
+  TVFUT=false;if(m){const [ax,ay]=P(B.w,B.n),[bx,by]=P(B.e,B.s),z=clamp(Math.round(Math.log2(360*(bx-ax)/(256*(B.e-B.w))))-2,5,7),cb=onl||(()=>{});
+    if(fp>n-1+1e-3){const j=Math.min(m-1,fp-n),j0=Math.floor(j),u=j-j0;TVFUT=j>-.5;g.save();g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
+      if(j0<0){drawTv(g,P,B,tv,n-1);TVFUT=j>-.5;g.globalAlpha=1;drawTiles(g,P,B,fut[0].layer,z,cb,.82*(u))}
       else{drawTiles(g,P,B,fut[j0].layer,z,cb,.82*(j0+1<m&&u>.001?1-u:1));if(j0+1<m&&u>.001)drawTiles(g,P,B,fut[j0+1].layer,z,cb,.82*u)}
       g.restore();return true}
     fut.forEach(f=>drawTiles(g,P,B,f.layer,z,cb,0))}
@@ -999,10 +1000,10 @@ function drawLiveOverlays(g,P,w,H,desk,ov){if(!LIVE||!desk)return;
   if(ov.spc&&desk.spc){const d1=desk.spc.find(s=>s.n==='Day 1');d1&&d1.f.forEach(f=>{if(!f.geometry)return;const polys=f.geometry.type==='MultiPolygon'?f.geometry.coordinates:[f.geometry.coordinates];
     polys.forEach(r=>{g.save();g.beginPath();r[0].forEach((p,i)=>{const [x,y]=P(p[0],p[1]);i?g.lineTo(x,y):g.moveTo(x,y)});g.closePath();g.strokeStyle=f.properties.stroke||'#7cc7ff';g.lineWidth=2;g.setLineDash([8,4]);g.stroke();
       g.globalAlpha=.08;g.fillStyle=f.properties.fill||'#7cc7ff';g.fill();g.restore()})})}
-  if(ov.lsr&&desk.lsr)desk.lsr.forEach(r=>{const [x,y]=P(r.lon,r.lat);if(x<-10||y<-10||x>w+10||y>H+10)return;const col=/TORNADO|FUNNEL/.test(r.type)?'#ff3b4e':/HAIL/.test(r.type)?'#7cc7ff':/WIND|TSTM/.test(r.type)?'#ffb02e':'#dfe8f7';
+  if(ov.lsr&&desk.lsr&&!TVFUT)desk.lsr.forEach(r=>{const [x,y]=P(r.lon,r.lat);if(x<-10||y<-10||x>w+10||y>H+10)return;const col=/TORNADO|FUNNEL/.test(r.type)?'#ff3b4e':/HAIL/.test(r.type)?'#7cc7ff':/WIND|TSTM/.test(r.type)?'#ffb02e':'#dfe8f7';
     g.save();g.fillStyle=col;g.strokeStyle='#000';g.lineWidth=1.2;g.beginPath();g.moveTo(x,y-6);g.lineTo(x+6,y);g.lineTo(x,y+6);g.lineTo(x-6,y);g.closePath();g.fill();g.stroke();
     g.font='700 10px system-ui';g.fillStyle='#fff';g.shadowColor='#000';g.shadowBlur=4;g.textAlign='left';g.fillText((r.type.split(' ')[0])+(r.mag?' '+r.mag:''),x+8,y+3);g.restore()});
-  if(ov.cells&&desk.cells)desk.cells.forEach(c=>{const [x,y]=P(c.lon,c.lat);if(x<-20||y<-20||x>w+20||y>H+20)return;const [la2,lo2]=cellPath(c,60),[x2,y2]=P(lo2,la2);
+  if(ov.cells&&desk.cells&&!TVFUT)desk.cells.forEach(c=>{const [x,y]=P(c.lon,c.lat);if(x<-20||y<-20||x>w+20||y>H+20)return;const [la2,lo2]=cellPath(c,60),[x2,y2]=P(lo2,la2);
     const col=c.tvs?'#ff2d55':c.meso?'#ffb02e':c.max_size>=1?'#7cc7ff':'#ffffff';const big=c.tvs||c.meso||c.max_size>=1||c.max_dbz>=55;if(!big)return;drawCell(g,x,y,c.sknt>0&&big?x2:x,c.sknt>0&&big?y2:y,col,c.id.split('-')[1]+(c.max_size>0?' '+fmt(c.max_size,2)+'"':'')+(c.tvs?' TVS':c.meso?' MESO':''),c.tvs||c.meso?'diamond':'circle')})}
 function LiveRadarBar({prod,setProd,fm,setFm,ov,setOv,tv,fp=0,setFp,tvPlay,setTvPlay}){if(!LIVE)return null;const n=tv&&tv.fields?tv.fields.length:0,m=tv&&tv.fut?tv.fut.length:0,N=n+m,isF=m&&fp>n-1+.5,nowP=N>1?(n-1)/(N-1)*100:100;
   return html`<div class="liveradar">${prod==='tv'&&html`<div class="tvbar"><button class="tvplay" onClick=${()=>{if(!tvPlay&&n&&(Math.abs(fp-(n-1))<.01||fp>=N-1.01))setFp(0);setTvPlay(p=>!p)}} aria-label=${tvPlay?'Pause loop':'Play loop'}>${tvPlay?html`<svg viewBox="0 0 16 16"><rect x="3" y="2" width="3.5" height="12"/><rect x="9.5" y="2" width="3.5" height="12"/></svg>`:html`<svg viewBox="0 0 16 16"><path d="M4 2l10 6-10 6z"/></svg>`}</button>
