@@ -368,6 +368,7 @@ nav.bottom button{font-size:12.5px!important;padding:7px 0!important}
 body::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area-inset-top);background:#0a1424;z-index:9999;pointer-events:none}
 .dl-key{display:flex;flex-wrap:wrap;gap:4px 14px;margin:-4px 0 6px;font-size:12px;opacity:.9}.dl-key span,.dl-c small span{white-space:nowrap}.dl-c small{display:flex;flex-wrap:wrap;gap:2px 12px}
 .nc-hear{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:12px;padding:12px;border:0;border-radius:14px;background:#7cc7ff;color:#04101f;font:800 15px/1 inherit;text-shadow:none;box-shadow:0 0 0 2px #fff inset}
+.nc-voice{margin:6px 2px 0;font-size:12px;opacity:.85;text-align:center}
 </style>
 </head>
 <body>
@@ -1409,20 +1410,36 @@ function windAnswer(W,text){const g=droneLimit();if(!W||W.error||!W.H||!W.H.leng
 const WINDHQ=/\b(drone|fly|flying|flyable|hourly|per hour|each hour|by the hour|hour by hour|every hour|best time)\b/i;
 
 /* ---------- components ---------- */
-/* ---------- Jessica voice (ElevenLabs via a key-safe relay) ---------- */
-const VOICE_DEF='';
-const voiceURL=()=>{try{const u=new URLSearchParams(location.search).get('voice');if(u&&/^https:\/\/[\w.-]+\.workers\.dev(\/[\w\/-]*)?$/.test(u))localStorage.setItem('okgw-voice-url',u);return localStorage.getItem('okgw-voice-url')||VOICE_DEF}catch(e){return VOICE_DEF}};
-let jAud=null,jTok=0,jUrl=null,askByVoice=false;
+/* ---------- Kokoro "af_heart" voice, runs on the phone (no key, no server) ---------- */
+const KOKORO_JS='https://cdn.jsdelivr.net/npm/kokoro-js@1.2.1/dist/kokoro.web.js';
+const KW=`import {KokoroTTS} from '${KOKORO_JS}';
+let P=null,cur=0;
+const load=()=>P||(P=KokoroTTS.from_pretrained('onnx-community/Kokoro-82M-v1.0-ONNX',{dtype:'q8',device:'wasm',progress_callback:p=>{if(p&&p.status==='progress'&&/\\.onnx$/.test(p.file||''))postMessage({t:'prog',pct:Math.round(p.progress||0)})}}).then(t=>{postMessage({t:'ready'});return t}).catch(e=>{P=null;throw e}));
+onmessage=async e=>{const m=e.data;
+  if(m.t==='load'){try{await load()}catch(err){postMessage({t:'fail',err:String(err)})}return}
+  if(m.t==='cancel'){cur=m.id;return}
+  if(m.t==='say'){cur=m.id;try{const tts=await load();for(let i=0;i<m.parts.length;i++){if(cur!==m.id)return;const t0=Date.now();const a=await tts.generate(m.parts[i],{voice:'af_heart'});if(cur!==m.id)return;const w=a.toWav();postMessage({t:'audio',id:m.id,i,ms:Date.now()-t0,wav:w},[w])}}catch(err){postMessage({t:'fail',id:m.id,err:String(err)})}}};`;
+let jAud=null,jUrl=null,askByVoice=false;
+let kW=null,kReady=false,kPct=0,kFail=false,kId=0,kQ=[],kPlaying=false,kLast=[],kStat={ms:0,n:0};const kSubs=new Set();
+const kNote=()=>kSubs.forEach(f=>{try{f()}catch(e){}});
 function silentWav(){const n=400,b=new ArrayBuffer(44+n),v=new DataView(b),w=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i))};w(0,'RIFF');v.setUint32(4,36+n,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,8000,true);v.setUint32(28,8000,true);v.setUint16(32,1,true);v.setUint16(34,8,true);w(36,'data');v.setUint32(40,n,true);for(let i=0;i<n;i++)v.setUint8(44+i,128);let s='';new Uint8Array(b).forEach(x=>s+=String.fromCharCode(x));return 'data:audio/wav;base64,'+btoa(s)}
-function jUnlock(){if(!LIVE||!voiceURL())return;try{if(!jAud){jAud=new Audio();jAud.playsInline=true}if(!jAud.src||jAud.paused){jAud.src=silentWav();const p=jAud.play();p&&p.catch(()=>{})}}catch(e){}}
+function jUnlock(){if(!LIVE)return;kStart();try{if(!jAud){jAud=new Audio();jAud.playsInline=true}if(jAud.paused&&!kPlaying){jAud.src=silentWav();const p=jAud.play();p&&p.catch(()=>{})}}catch(e){}}
+function kStart(){if(kW||!LIVE||kFail)return;try{const u=URL.createObjectURL(new Blob([KW],{type:'text/javascript'}));kW=new Worker(u,{type:'module'});kW.onmessage=kMsg;kW.onerror=e=>{kFail=true;kW=null;kNote()};kW.postMessage({t:'load'})}catch(e){kFail=true;kW=null}kNote()}
+function phoneSay(t){try{if(window.speechSynthesis){speechSynthesis.cancel();speechSynthesis.speak(new SpeechSynthesisUtterance(t))}}catch(e){}}
+function kMsg(e){const m=e.data||{};
+  if(m.t==='prog'){kPct=m.pct;kNote()}
+  else if(m.t==='ready'){kReady=true;try{localStorage.setItem('okgw-kokoro','1')}catch(_){}kNote()}
+  else if(m.t==='fail'){console.warn('Kokoro voice',m.err);if(!kReady){kFail=true;try{kW&&kW.terminate()}catch(_){}kW=null;kNote()}if(m.id&&m.id===kId){const rest=kLast.join(' ');kStop();phoneSay(rest)}}
+  else if(m.t==='audio'&&m.id===kId){kStat.ms+=m.ms;kStat.n++;kLast=kLast.slice(1);kQ.push(new Blob([m.wav],{type:'audio/wav'}));kPump()}}
+function kPump(){if(kPlaying||!kQ.length)return;const bl=kQ.shift(),id=kId;if(!jAud){jAud=new Audio();jAud.playsInline=true}if(jUrl)URL.revokeObjectURL(jUrl);jUrl=URL.createObjectURL(bl);jAud.src=jUrl;kPlaying=true;
+  jAud.onended=()=>{if(id!==kId)return;kPlaying=false;kPump()};const p=jAud.play();p&&p.catch(()=>{kPlaying=false})}
+function kStop(){kId++;kQ=[];kPlaying=false;kLast=[];try{jAud&&jAud.pause()}catch(e){}try{kW&&kW.postMessage({t:'cancel',id:kId})}catch(e){}}
+const kParts=t=>{const ss=(sayText(t).match(/[^.!?;:]+[.!?;:]*/g)||[]).map(s=>s.trim()).filter(Boolean),out=[];ss.forEach(s=>{const L=out[out.length-1];if(L&&L.length+s.length<120)out[out.length-1]=L+' '+s;else out.push(s)});return out};
 const COMPASS={N:'north',NNE:'north-northeast',NE:'northeast',ENE:'east-northeast',E:'east',ESE:'east-southeast',SE:'southeast',SSE:'south-southeast',S:'south',SSW:'south-southwest',SW:'southwest',WSW:'west-southwest',W:'west',WNW:'west-northwest',NW:'northwest',NNW:'north-northwest'};
 const DAYN={Sun:'Sunday',Mon:'Monday',Tue:'Tuesday',Wed:'Wednesday',Thu:'Thursday',Fri:'Friday',Sat:'Saturday'};
 const sayText=t=>String(t).replace(/, OK\b/g,', Oklahoma').replace(/(\d)\s*(?:"|”|″)/g,'$1 inches').replace(/(\d\.\d+)\s*in\b(?!\w)/g,'$1 inches').replace(/°F?/g,' degrees').replace(/\bmph\b/g,'miles per hour').replace(/\b(\d+) g(\d+)\b/g,'$1 gusting $2').replace(/\b(N|NNE|NE|ENE|E|ESE|SE|SSE|S|SSW|SW|WSW|W|WNW|NW|NNW)\b(?= \d)/g,m=>COMPASS[m]).replace(/[💧💨📍⌂✕•·]/gu,', ').replace(/(,\s*)+/g,', ').replace(/\s+/g,' ').trim().slice(0,900);
-async function jSay(t){const u=voiceURL();if(!LIVE||!u)return false;const tok=++jTok;
-  try{const r=await fetch(u,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({text:sayText(t)})});if(!r.ok)throw new Error('voice '+r.status);
-    const bl=await r.blob();if(tok!==jTok)return true;if(!jAud){jAud=new Audio();jAud.playsInline=true}if(jUrl)URL.revokeObjectURL(jUrl);jUrl=URL.createObjectURL(bl);jAud.src=jUrl;await jAud.play();return true}
-  catch(e){console.warn('Jessica voice unavailable',e);return tok!==jTok}}
-function jStop(){jTok++;try{jAud&&jAud.pause()}catch(e){}}
+async function jSay(t){if(!LIVE)return false;kStart();if(!kReady||!kW)return false;kStop();const parts=kParts(t);if(!parts.length)return true;kLast=parts.slice();kW.postMessage({t:'say',id:kId,parts});return true}
+function jStop(){kStop()}
 function rundownText(W,alerts){if(!W||W.error)return 'Weather data is still loading. Try again in a moment.';const c=W.cur,d=W.days||[],r=W.rain||{},p=[],f2=x=>(+x).toFixed(2);
   p.push(`Here's your weather for ${String(W.name).replace(/, OK$/,', Oklahoma')}.`);
   if(alerts&&alerts.length)p.push(`Heads up: ${alerts.join(', and ')} in effect.`);
@@ -1434,6 +1451,7 @@ function rundownText(W,alerts){if(!W||W.error)return 'Weather data is still load
   d.slice(1,3).forEach(x=>p.push(`${DAYN[x.name]||x.name}: ${String(x.icon[1]).toLowerCase()}, high ${x.hi}, low ${x.lo}${x.pop>=30?`, ${x.pop} percent chance of rain`:''}, wind up to ${x.ws}, gusts ${x.wg}.`));
   return p.join(' ')}
 function NowCard({W,place,onPlace,refresh,onHear}){
+  const [,kf]=useState(0);useEffect(()=>{const f=()=>kf(x=>x+1);kSubs.add(f);return ()=>kSubs.delete(f)},[]);
   if(!W)return html`<section class="nowcard" id="now"><div class="nc-place">${place.name}</div><p class="nc-src">Loading current weather…</p></section>`;
   if(W.error)return html`<section class="nowcard" id="now"><div class="nc-place">${place.name}</div><p class="nc-src">${W.error}</p><button class="nc-btn" onClick=${refresh}>Try again</button></section>`;
   const c=W.cur,d0=W.days[0],r=W.rain;
@@ -1447,7 +1465,8 @@ function NowCard({W,place,onPlace,refresh,onHear}){
     <div class="nc-tile"><span>Rain today</span><b>${in2(r.today)}</b><em>since midnight${r.rest>=0.01?' · '+in2(r.rest)+' more expected':''}</em></div>
     <div class="nc-tile"><span>Last 24 h</span><b>${in2(r.h24)}</b><em>${r.f24!=null?'next 24 h '+in2(r.f24):''}</em></div>
    </div>
-   ${onHear&&html`<button class="nc-hear" onClick=${onHear}>▶ Hear the weather</button>`}</section>`}
+   ${onHear&&html`<button class="nc-hear" onClick=${onHear}>▶ Hear the weather</button>`}
+   ${onHear&&LIVE&&html`<p class="nc-voice">${kReady?'Voice: Kokoro (af_heart), running on this phone':kFail?'The Kokoro voice could not load on this device, so the phone voice is reading.':kW?`Downloading the Kokoro voice… ${kPct}% (one time, about 115 MB). The phone voice reads until it is ready.`:'Your first tap downloads the Kokoro voice (one time, about 115 MB, Wi-Fi is best).'}</p>`}</section>`}
 function DayList({W}){if(!W||W.error||!W.days||!W.days.length)return null;
   return html`<section class="card days" id="forecast"><h2>${W.days.length>=7?'7-Day':W.days.length+'-Day'} Forecast <em>${W.src==='live'?'live':'saved Dec 5 data'}</em></h2><p class="dl-key"><span>💧 rain chance</span><span>💨 wind / gusts mph</span></p>
    ${W.days.map((d,i)=>html`<div class="dl" key=${d.s}><b class="dl-n">${d.name}</b><${WxIcon} k=${d.icon[0]} size=${30}/>
@@ -1540,7 +1559,7 @@ function App(){
   const tvFollow=useRef(true);useEffect(()=>{const n=tv.fields.length;if(n&&!tvPlay&&tvFollow.current)setFp(n-1)},[tv.times&&tv.times.join(),tvPlay]);
   useEffect(()=>{if(tv.fields.length)tvFollow.current=Math.abs(fp-(tv.fields.length-1))<.01},[fp]);
   useEffect(()=>{if(!tvPlay||prod!=='tv'||!tv.fields.length)return;let hold=0;const n=tv.fields.length+((tv.fut||[]).length);const id=setInterval(()=>{setFp(v=>{if(v>=n-1){if(++hold<14)return v;hold=0;return 0}return Math.min(n-1,+(v+.125).toFixed(3))})},90);return ()=>clearInterval(id)},[tvPlay,prod,tv.fields.length,(tv.fut||[]).length]);const zr=useRain(zone?zone.lat:null,zone?zone.lon:null,zone?zone.name:'');const remote=!!zone;const [answer,setAnswer]=useState(''),[busy,setBusy]=useState(false),[chips,setChips]=useState([]);const capRef=useRef({});
-  const [caps,setCaps]=useState({sample:false,tts:false,mic:false}),[live,setLive]=useState(false),[speakOn,setSpeakOn0]=useState(()=>{try{const v=localStorage.getItem('okgw-speak');return v==null?window.OKGW_MODE==='live'&&!!voiceURL():v==='1'}catch(e){return false}});const setSpeakOn=f=>setSpeakOn0(v=>{const n=typeof f==='function'?f(v):f;try{localStorage.setItem('okgw-speak',n?'1':'0')}catch(e){}return n});
+  const [caps,setCaps]=useState({sample:false,tts:false,mic:false}),[live,setLive]=useState(false),[speakOn,setSpeakOn0]=useState(()=>{try{const v=localStorage.getItem('okgw-speak');return v==null?window.OKGW_MODE==='live':v==='1'}catch(e){return false}});const setSpeakOn=f=>setSpeakOn0(v=>{const n=typeof f==='function'?f(v):f;try{localStorage.setItem('okgw-speak',n?'1':'0')}catch(e){}return n});
   const [grid,setGrid]=useState(()=>{try{return localStorage.getItem('okgw-grid2')==='1'}catch(e){return false}});GRIDON=grid;
   const [layers,setLayers]=useState(()=>({sat:true,wx:true,lines:GRIDON,gas:GRIDON,mes:true}));
   useEffect(()=>{if(ready&&LIVE&&(grid||prod==='off')&&!window.__LG){window.__LG=1;liveGrid().then(()=>setLg(v=>v+1)).catch(e=>{window.__LGE=String(e)})}},[ready,grid,prod]);
@@ -1568,6 +1587,7 @@ function App(){
       d.onState(({state})=>{const l=state==='listening';setLive(l);if(l||!dictOn.current)return;const v=dictBase.current.trim();dictOn.current=0;dictBase.current='';
         if(v)voiceRef.current&&voiceRef.current(v);else setAnswer('I did not catch that. Tap the mic and try again.')})}).catch(()=>{});}
     const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(SR)setCaps(c=>({...c,mic:true}));},[]);
+  useEffect(()=>{const id=setTimeout(()=>{try{if(LIVE&&localStorage.getItem('okgw-kokoro')==='1')kStart()}catch(e){}},2500);return ()=>clearTimeout(id)},[]);
   function speak(t,force){if(!(force||speakOn||askByVoice)||!t)return;hush();jSay(t).then(ok=>{if(ok)return;if(tts)tts.speak(String(t).slice(0,1500)).catch(()=>{});else if(window.speechSynthesis){speechSynthesis.cancel();speechSynthesis.speak(new SpeechSynthesisUtterance(sayText(t)))}})}
   function hush(){jStop();try{tts&&tts.stop&&tts.stop()}catch(e){}try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}}
   function micClick(){
