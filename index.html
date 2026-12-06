@@ -749,7 +749,7 @@ function fcWindow(s,nowL){s=s.toLowerCase();const H=3600000,D=24*H,day0=Math.flo
   let m=s.match(/next\s+(\d+)\s*(h|hr|hrs|hours?)/);if(m)return [nowL,nowL+(+m[1])*H,'next '+m[1]+' hours'];
   m=s.match(/next\s+(\d+)\s*(d|days?)/);if(m)return [nowL,day0+(+m[1]+1)*D,'next '+m[1]+' days'];
   let base=null,lab='';
-  if(/tomorrow/.test(s)){base=day0+D;lab='tomorrow ('+dname(day0+D)+')'}
+  if(/tomorrow/.test(s)){const early=(nowL-day0)<5*H;base=early?day0:day0+D;lab=(early?'later today':'tomorrow')+' ('+dname(base)+')'}
   else{for(let i=0;i<7;i++){if(new RegExp('\\b'+DAYS[i]).test(s)){let d=day0;while(new Date(d).getUTCDay()!==i)d+=D;base=d;lab=d===day0?'today':dname(d);break}}}
   if(base==null&&/tonight/.test(s))return [Math.max(nowL,day0+18*H),day0+D+6*H,'tonight'];
   if(base==null&&/(today|this afternoon|this morning|this evening)/.test(s))base=day0,lab='today';
@@ -778,18 +778,18 @@ async function fcAnswer(p,text){const name=placeName(p);let o;try{o=await nwsHou
   const wsI=mx('wind_speed_10m'),wsN=mn('wind_speed_10m'),gI=mx('wind_gusts_10m'),tI=mx('temperature_2m'),tN=mn('temperature_2m'),pI=mx('precipitation_probability');
   const dirs=idx.map(i=>h.wind_direction_10m[i]);const vx=dirs.reduce((s,d)=>s+Math.sin(d*Math.PI/180),0),vy=dirs.reduce((s,d)=>s+Math.cos(d*Math.PI/180),0),dir=cardinal((Math.atan2(vx,vy)*180/Math.PI+360)%360);
   const rainTot=idx.reduce((s,i)=>s+(h.precipitation[i]||0),0);const L=lab.charAt(0).toUpperCase()+lab.slice(1);
-  const wind=`winds ${dir} ${r0(h.wind_speed_10m[wsN])}–${r0(h.wind_speed_10m[wsI])} mph, strongest around ${tm(wsI)}, with gusts up to ${r0(h.wind_gusts_10m[gI])} mph around ${tm(gI)}`;
+  const wr=h.wind_speed_10m[wsN]<3?`up to ${r0(h.wind_speed_10m[wsI])} mph (calm at times)`:`${r0(h.wind_speed_10m[wsN])}–${r0(h.wind_speed_10m[wsI])} mph`;const wind=`winds ${dir} ${wr}, strongest around ${tm(wsI)}, with gusts up to ${r0(h.wind_gusts_10m[gI])} mph around ${tm(gI)}`;
   const temp=`high ${r0(h.temperature_2m[tI])}°F around ${tm(tI)}, low ${r0(h.temperature_2m[tN])}°F around ${tm(tN)}`;
-  const pop=`${r0(h.precipitation_probability[pI]||0)}% chance of rain at its highest, around ${tm(pI)}${rainTot>=0.01?`, about ${fmt(rainTot)} in expected`:', little or no rain expected'}`;
+  const pop=(h.precipitation_probability[pI]||0)<5?'no rain expected':`${r0(h.precipitation_probability[pI])}% chance of rain at its highest, around ${tm(pI)}${rainTot>=0.01?`, about ${fmt(rainTot)} in expected`:', little or no rain expected'}`;
   window.__cap&&window.__cap('fcq',{place:name,lab,met});
   let head;
   if(met==='wind')head=`${name}, ${lab}: ${wind}.`;
-  else if(met==='gust')head=`${name}, ${lab}: gusts up to ${r0(h.wind_gusts_10m[gI])} mph around ${tm(gI)}, sustained winds ${dir} ${r0(h.wind_speed_10m[wsN])}–${r0(h.wind_speed_10m[wsI])} mph.`;
+  else if(met==='gust')head=`${name}, ${lab}: gusts up to ${r0(h.wind_gusts_10m[gI])} mph around ${tm(gI)}, sustained winds ${dir} ${wr}.`;
   else if(met==='high')head=`${name}, ${lab}: high of ${r0(h.temperature_2m[tI])}°F around ${tm(tI)}.`;
   else if(met==='low')head=`${name}, ${lab}: low of ${r0(h.temperature_2m[tN])}°F around ${tm(tN)}.`;
   else if(met==='temp')head=`${name}, ${lab}: ${temp}.`;
   else if(met==='humid'){const hI=mx('relative_humidity_2m'),hN=mn('relative_humidity_2m');head=`${name}, ${lab}: humidity ${r0(h.relative_humidity_2m[hN])}–${r0(h.relative_humidity_2m[hI])}%, dew point up to ${r0(Math.max(...idx.map(i=>h.dew_point_2m[i])))}°F.`}
-  else if(met==='pop')head=`${name}, ${lab}: ${pop}.`;
+  else if(met==='pop')head=`${name}, ${lab}: ${pop.charAt(0).toUpperCase()+pop.slice(1)}.`;
   else head=`${name}, ${lab}: ${temp}.`;
   const extra=met==='wind'||met==='gust'?` Temperatures ${r0(h.temperature_2m[tN])}–${r0(h.temperature_2m[tI])}°F; ${pop}.`:met==='pop'?` ${L}: ${wind}; ${temp}.`:` ${L}: ${wind}; ${pop}.`;
   return head+extra+(o.src==='NWS'?' Official NWS forecast, local time.':' Model forecast (Open-Meteo), local time.')}
