@@ -1,6 +1,6 @@
 {
- "name": "Oklahoma Live Weather",
- "short_name": "OK Weather",
+ "name": "Weather Intelligence",
+ "short_name": "Weather Intel",
  "description": "Live rainfall, radar and storm desk",
  "start_url": "./",
  "scope": "./",

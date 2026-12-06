@@ -1,4 +1,4 @@
-# Oklahoma Live Weather
+# Weather Intelligence
 
 Live rainfall, radar and storm desk for the Bradley, OK 20-mile zone, plus rainfall for any US place.
 
