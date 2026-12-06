@@ -746,7 +746,15 @@ function fcWindow(s,nowL){s=s.toLowerCase();const H=3600000,D=24*H,day0=Math.flo
   if(/evening/.test(s))return [Math.max(nowL,base+17*H),base+22*H,lab+' evening'];
   return [Math.max(nowL,base),base+D,lab]}
 const fcURL=(la,lo)=>`https://api.open-meteo.com/v1/forecast?latitude=${la}&longitude=${lo}&hourly=temperature_2m,relative_humidity_2m,dew_point_2m,precipitation,precipitation_probability,wind_speed_10m,wind_gusts_10m,wind_direction_10m&forecast_days=8&timezone=auto&temperature_unit=fahrenheit&wind_speed_unit=mph&precipitation_unit=inch`;
-async function fcAnswer(p,text){const name=placeName(p);let o;try{o=await WDP._json(fcURL(+(+p.lat).toFixed(3),+(+p.lon).toFixed(3)))}catch(e){return name+': the live forecast could not be reached just now. Try again in a minute.'}
+/* NWS gridpoint forecast (official, no key) expanded to hourly arrays in the same shape as Open-Meteo */
+const isoDur=d=>{const m=d.match(/P(?:(\d+)D)?(?:T(?:(\d+)H)?)?/);return ((+m[1]||0)*24+(+m[2]||0))||1};
+async function nwsHourly(lat,lon){const pt=await WDP._json(LIVE_EP.nwsPoint(+lat,+lon));const g=await WDP._json(pt.properties.forecastGridData);const P=g.properties,tz=pt.properties.timeZone||'America/Chicago';
+  const nd=new Date();const off=Math.round((Date.parse(nd.toLocaleString('en-US',{timeZone:tz}))-Date.parse(nd.toLocaleString('en-US',{timeZone:'UTC'})))/60000)*60;
+  const H=3600000,t0=Math.floor(Date.now()/H)*H-3*H,N=8*24,ser=(k,f)=>{const a=new Array(N).fill(null);((P[k]||{}).values||[]).forEach(v=>{const [st,du]=v.validTime.split('/');const s0=Date.parse(st),n=isoDur(du);for(let j=0;j<n;j++){const i=Math.round((s0+j*H-t0)/H);if(i>=0&&i<N)a[i]=v.value==null?null:f(v.value,n)}});for(let i=1;i<N;i++)if(a[i]==null)a[i]=a[i-1];for(let i=N-2;i>=0;i--)if(a[i]==null)a[i]=a[i+1];return a};
+  const kmh=v=>v*0.621371,F=v=>v*9/5+32;
+  const time=[...Array(N)].map((_,i)=>new Date(t0+i*H+off*1000).toISOString().slice(0,16));
+  return {src:'NWS',utc_offset_seconds:off,hourly:{time,temperature_2m:ser('temperature',F),relative_humidity_2m:ser('relativeHumidity',v=>v),dew_point_2m:ser('dewpoint',F),precipitation:ser('quantitativePrecipitation',(v,n)=>v/25.4/n),precipitation_probability:ser('probabilityOfPrecipitation',v=>v),wind_speed_10m:ser('windSpeed',kmh),wind_gusts_10m:ser('windGust',kmh),wind_direction_10m:ser('windDirection',v=>v)}}}
+async function fcAnswer(p,text){const name=placeName(p);let o;try{o=await nwsHourly(+(+p.lat).toFixed(4),+(+p.lon).toFixed(4))}catch(e){try{o=await WDP._json(fcURL(+(+p.lat).toFixed(3),+(+p.lon).toFixed(3)))}catch(e2){return name+': the live forecast could not be reached just now. Try again in a minute.'}}
   const h=o.hourly,off=o.utc_offset_seconds||0,nowL=Date.now()+off*1000,[a,b,lab]=fcWindow(text,nowL),met=fcMetric(text);
   const idx=h.time.map((t,i)=>[Date.parse(t+'Z'),i]).filter(([t])=>t>=a-1800000&&t<b).map(x=>x[1]);
   if(!idx.length)return name+': the forecast does not reach '+lab+' yet (it covers about 7 days).';
@@ -769,7 +777,7 @@ async function fcAnswer(p,text){const name=placeName(p);let o;try{o=await WDP._j
   else if(met==='pop')head=`${name}, ${lab}: ${pop}.`;
   else head=`${name}, ${lab}: ${temp}.`;
   const extra=met==='wind'||met==='gust'?` Temperatures ${r0(h.temperature_2m[tN])}–${r0(h.temperature_2m[tI])}°F; ${pop}.`:met==='pop'?` ${L}: ${wind}; ${temp}.`:` ${L}: ${wind}; ${pop}.`;
-  return head+extra+' Model forecast (Open-Meteo), local time.'}
+  return head+extra+(o.src==='NWS'?' Official NWS forecast, local time.':' Model forecast (Open-Meteo), local time.')}
 const ASSETQ=/\b(kv|line|lines|substation|substations|plant|plants|compressor|mesonet|node|segment|tap|owner|transmission|cornville|purcell sub)\b|#\d+|unknown\d/i;
 const WINQ=/\b(last|past|previous)\s+(\d+\s*)?(h|hr|hrs|hours?|days?|week|month)\b|\b(today|yesterday|this week|so far|since midnight|tonight)\b/i;
 function rainWin(text){const s=text.toLowerCase();if(/\b(next|coming|tomorrow|forecast|expect)/.test(s))return 'f48';const m=s.match(/(\d+)\s*(h|hr|hrs|hours?|days?|d)\b/);
