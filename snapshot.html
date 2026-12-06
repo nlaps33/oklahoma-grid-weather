@@ -389,7 +389,7 @@ function severity(S,h){const f=S.slice(NOW,NOW+49);const peak=Math.max(...f.map(
 /* ---------- color scale (dBZ) ---------- */
 const DBZ=[[5,[26,75,120,90]],[15,[43,179,201,150]],[25,[47,211,107,180]],[35,[241,225,74,200]],[45,[255,157,46,215]],[50,[255,59,59,225]],[55,[224,64,251,235]],[65,[255,255,255,240]]];
 function dbzColor(z){if(z<5)return null;let c=DBZ[0][1];for(const [k,v] of DBZ)if(z>=k)c=v;return c}
-const STOPS=[[11,[110,205,95,0]],[15,[110,205,95,140]],[20,[80,190,70,200]],[26,[40,160,50,222]],[32,[18,122,38,232]],[36,[12,96,30,238]],[39,[190,210,40,242]],[42,[248,228,30,246]],[46,[250,165,22,248]],[50,[238,78,22,250]],[54,[205,18,18,252]],[58,[150,0,22,252]],[62,[215,40,190,252]],[67,[248,175,248,252]],[72,[255,255,255,252]]];
+const STOPS=[[11,[110,205,95,0]],[15,[110,205,95,140]],[20,[80,190,70,200]],[26,[40,160,50,222]],[32,[22,142,46,232]],[36,[14,112,34,238]],[39,[190,210,40,242]],[42,[248,228,30,246]],[46,[250,165,22,248]],[50,[238,78,22,250]],[54,[205,18,18,252]],[58,[178,0,24,252]],[62,[215,40,190,252]],[67,[248,175,248,252]],[72,[255,255,255,252]]];
 function smoothColor(z){if(z<STOPS[0][0])return null;for(let i=1;i<STOPS.length;i++){if(z<=STOPS[i][0]){const [z0,c0]=STOPS[i-1],[z1,c1]=STOPS[i],a=(z-z0)/(z1-z0);return c0.map((v,k)=>Math.round(v+(c1[k]-v)*a))}}return STOPS[STOPS.length-1][1].slice()}
 const rateDbz=r=>r<=0.004?0:10*Math.log10(200*Math.pow(r*25.4,1.6));
 const riskColor=r=>r>=60?'#ff3d6a':r>=40?'#ff9d2e':r>=20?'#f1e14a':'#3ee08f';
@@ -839,7 +839,7 @@ async function nwsField(fr,B){const key=fr.ly+fr.iso+'|'+[B.w,B.s,B.e,B.n].map(v
     const u=`${NWSW}${fr.ws}/${fr.ly}/ows?service=WMS&version=1.3.0&request=GetMap&layers=${fr.ly}&styles=&crs=EPSG:3857&bbox=${x0},${y0},${x1},${y1}&width=${W}&height=${H}&format=image/png&transparent=true&time=${fr.iso}`;
     const bl=await (await fetch(u)).blob();const im=await createImageBitmap(bl);const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');g.drawImage(im,0,0);
     const d=g.getImageData(0,0,W,H).data,f=new Float32Array(W*H);for(let i=0;i<W*H;i++)f[i]=d[i*4+3]<20?0:nws2dbz(d[i*4],d[i*4+1],d[i*4+2]);
-    const A={W,H,f:blurF(f,W,H,1),src:fr.ly};A.cv=tvBake(A,fr.ly==='conus_bref_qcd'?2:1);return A})();NWSF.set(key,pr);pr.catch(()=>NWSF.delete(key));return pr}
+    const A={W,H,f:blurF(f,W,H,fr.ly==='conus_bref_qcd'?1:2),src:fr.ly};A.cv=tvBake(A,fr.ly==='conus_bref_qcd'?2:1);return A})();NWSF.set(key,pr);pr.catch(()=>NWSF.delete(key));return pr}
 function tvBake(A,U){const cv=tvRender(A,null,0,U);const c=document.createElement('canvas');c.width=cv.width;c.height=cv.height;c.getContext('2d').drawImage(cv,0,0);return c}
 /* ---- fallback: RainViewer mosaic (CORS-readable), Universal Blue decoded back to dBZ ---- */
 function ub2dbz(r,g,b,a){if(a<25)return 0;
@@ -966,7 +966,7 @@ function drawLiveOverlays(g,P,w,H,desk,ov){if(!LIVE||!desk)return;
     g.save();g.fillStyle=col;g.strokeStyle='#000';g.lineWidth=1.2;g.beginPath();g.moveTo(x,y-6);g.lineTo(x+6,y);g.lineTo(x,y+6);g.lineTo(x-6,y);g.closePath();g.fill();g.stroke();
     g.font='700 10px system-ui';g.fillStyle='#fff';g.shadowColor='#000';g.shadowBlur=4;g.textAlign='left';g.fillText((r.type.split(' ')[0])+(r.mag?' '+r.mag:''),x+8,y+3);g.restore()});
   if(ov.cells&&desk.cells)desk.cells.forEach(c=>{const [x,y]=P(c.lon,c.lat);if(x<-20||y<-20||x>w+20||y>H+20)return;const [la2,lo2]=cellPath(c,60),[x2,y2]=P(lo2,la2);
-    const col=c.tvs?'#ff2d55':c.meso?'#ffb02e':c.max_size>=1?'#7cc7ff':'#ffffff';const big=c.tvs||c.meso||c.max_size>=1||c.max_dbz>=55;drawCell(g,x,y,c.sknt>0&&big?x2:x,c.sknt>0&&big?y2:y,col,c.id.split('-')[1]+(c.max_size>0?' '+fmt(c.max_size,2)+'"':'')+(c.tvs?' TVS':c.meso?' MESO':''),c.tvs||c.meso?'diamond':'circle')})}
+    const col=c.tvs?'#ff2d55':c.meso?'#ffb02e':c.max_size>=1?'#7cc7ff':'#ffffff';const big=c.tvs||c.meso||c.max_size>=1||c.max_dbz>=55;if(!big)return;drawCell(g,x,y,c.sknt>0&&big?x2:x,c.sknt>0&&big?y2:y,col,c.id.split('-')[1]+(c.max_size>0?' '+fmt(c.max_size,2)+'"':'')+(c.tvs?' TVS':c.meso?' MESO':''),c.tvs||c.meso?'diamond':'circle')})}
 function LiveRadarBar({prod,setProd,fm,setFm,ov,setOv,tv,fp=0,setFp,tvPlay,setTvPlay}){if(!LIVE)return null;const n=tv&&tv.fields?tv.fields.length:0;
   return html`<div class="liveradar">${prod==='tv'&&html`<div class="tvbar"><button class="tvplay" onClick=${()=>setTvPlay(p=>!p)} aria-label=${tvPlay?'Pause loop':'Play loop'}>${tvPlay?html`<svg viewBox="0 0 16 16"><rect x="3" y="2" width="3.5" height="12"/><rect x="9.5" y="2" width="3.5" height="12"/></svg>`:html`<svg viewBox="0 0 16 16"><path d="M4 2l10 6-10 6z"/></svg>`}</button>
      <div class="tvtl"><div class="tvtime">${n?tvTime(tv,fp)+(Math.round(fp)>=n-1?' · NOW':''):'Loading HD radar…'}${tv&&tv.src?html`<small class="tvsrc">${tv.src}</small>`:null}</div><div class="tvdots">${[...Array(n||10)].map((_,i)=>html`<i key=${i} class=${i===Math.round(fp)?'on':''} onClick=${()=>{setTvPlay(false);setFp(i)}}></i>`)}<b class="tvnow" style=${{left:'100%'}}>NOW</b></div>
