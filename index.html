@@ -16,6 +16,7 @@
 
 
 
+
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Oklahoma Grid & Weather — AI Live Forecast</title>
 <script src="https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.production.min.js"></script>
@@ -724,8 +725,36 @@ function extractPlace(text){const t=text.replace(/[?!]/g,' ');
   let m,best=null;while((m=re.exec(t))){const r=findPlaces(m[1]+', '+m[2]);if(r[0]){best=r[0]}}if(best)return best;
   const caps=t.match(/\b(?:in|at|for|near|has|did|does) ([A-Z][A-Za-z.'-]+(?: [A-Z][A-Za-z.'-]+){0,2})/);if(caps){const r=findPlaces(caps[1]);if(r[0]&&r[0].k===caps[1].toLowerCase())return r[0]}
   return null}
+/* case-insensitive place finder for typed or spoken questions ("what about foster oklahoma in the last 24 hours") */
+const PSTOP=new Set('what whats about how much many rain rainfall rained raining precip precipitation did does do has have had it its in the last past previous hours hour hrs hr h days day week weeks month at for near get got gotten we they there been today yesterday tonight morning night total totals of inches inch fall fallen received receive a an is was were and so far since this that in over around by from to show me tell give please any much water wet amount amounts will be going next forecast expected expect check whats up weather'.split(' '));
+function extractPlace2(text){const raw=text.toLowerCase().replace(/[?!.]/g,' ').replace(/\b\d+\s*(h|hr|hrs|hours?|days?|d)\b/g,' ').replace(/\b\d{1,3}\b/g,' ');
+  const z=text.match(/\b\d{5}\b/);if(z){const r=findPlaces(z[0]);if(r[0])return r[0]}
+  let toks=raw.split(/[\s,]+/).filter(Boolean);let state=null;
+  for(let n=2;n>=1&&!state;n--)for(let i=0;i+n<=toks.length;i++){const ph=toks.slice(i,i+n).join(' ');if(STN[ph]){state=STN[ph];toks.splice(i,n);break}}
+  if(!state){for(let i=1;i<toks.length;i++){const w=toks[i];if(w.length===2&&ST[w.toUpperCase()]&&!PSTOP.has(w)&&w!=='in'&&w!=='me'){state=w.toUpperCase();toks.splice(i,1);break}}}
+  const words=toks.filter(w=>!PSTOP.has(w));if(!words.length)return null;
+  for(let n=Math.min(4,words.length);n>=1;n--)for(let i=0;i+n<=words.length;i++){const ph=words.slice(i,i+n).join(' ');if(ph.length<3)continue;
+    const r=findPlaces(state?ph+', '+state:ph);const hit=r.find(p=>(p.k===ph||p.k===ph.replace(/^st /,'saint '))&&(!state||p.s===state));if(hit)return hit}
+  return null}
+const ASSETQ=/\b(kv|line|lines|substation|substations|plant|plants|compressor|mesonet|node|segment|tap|owner|transmission|cornville|purcell sub)\b|#\d+|unknown\d/i;
+const WINQ=/\b(last|past|previous)\s+(\d+\s*)?(h|hr|hrs|hours?|days?|week|month)\b|\b(today|yesterday|this week|so far|since midnight|tonight)\b/i;
+function rainWin(text){const s=text.toLowerCase();if(/\b(next|coming|tomorrow|forecast|expect)/.test(s))return 'f48';const m=s.match(/(\d+)\s*(h|hr|hrs|hours?|days?|d)\b/);
+  if(m){const n=+m[1],d=/^d/.test(m[2]);const hrs=d?n*24:n;return hrs<=8?'h8':hrs<=24?'h24':hrs<=48?'h48':hrs<=72?'h72':hrs<=7*24?'d7':hrs<=10*24?'d10':'d30'}
+  if(/week|7 days/.test(s))return 'd7';if(/month|30 days/.test(s))return 'd30';if(/yesterday|48/.test(s))return 'h48';return 'h24'}
+async function rainAnswer(p,text){const label=placeName(p),win=rainWin(text);let o=null,src='model';
+  if(LIVE){try{o=await WDP.rainfall(p.lat,p.lon,label)}catch(e){}}if(!o)o=rainTool({lat:p.lat,lon:p.lon,label});if(o.error)return label+' is outside the rainfall grid.';
+  let mr=null;if(LIVE){const MW={h24:'24H',h48:'48H',h72:'72H'}[win]||(win==='h8'?null:null);try{const ws=['01H','24H','48H','72H'];const v=await Promise.all(ws.map(w=>WDP._jsonFresh(LX.mrms(p.lat,p.lon,w),12000,300000).then(j=>{const x=parseFloat(j.value);return isNaN(x)?null:x/25.4}).catch(()=>null)));mr=Object.fromEntries(ws.map((w,i)=>[w,v[i]]))}catch(e){}}
+  const f2=v=>v==null?'—':(+v).toFixed(2);const W={h8:['last 8 hours',o.past_8h_in],h24:['last 24 hours',o.past_24h_in],h48:['last 48 hours',o.past_48h_in],h72:['last 72 hours',null],d7:['last 7 days',o.past_7d_in],d10:['last 10 days',o.past_10d_in],d30:['last 30 days',o.last_30d_in],f48:['next 48 hours (forecast)',o.next_48h_in]};
+  const mk={h24:'24H',h48:'48H',h72:'72H'}[win];let head;
+  if(mk&&mr&&mr[mk]!=null)head=`${label}: about ${f2(mr[mk])} in of rain in the ${W[win][0]} (radar-measured, MRMS).`;
+  else if(W[win][1]!=null)head=`${label}: about ${f2(W[win][1])} in of rain in the ${W[win][0]}${win==='f48'?'':' (model estimate)'}.`;
+  else head=`${label}: about ${f2(o.past_48h_in)} in of rain in the last 48 hours (model estimate).`;
+  const rest=[`Last 8 h ${f2(o.past_8h_in)} in`,`24 h ${f2(o.past_24h_in)} in`,`48 h ${f2(o.past_48h_in)} in`,`7 days ${f2(o.past_7d_in)} in`].concat(o.last_30d_in!=null?[`30 days ${f2(o.last_30d_in)} in`]:[]).join(', ');
+  const mtxt=mr&&mr['24H']!=null?` Radar-measured (MRMS): 1 h ${f2(mr['01H'])} in, 24 h ${f2(mr['24H'])} in, 72 h ${f2(mr['72H'])} in.`:'';
+  window.__cap&&window.__cap('nr',{...o,place:label,lat:p.lat,lon:p.lon});
+  return `${head} Model totals: ${rest}. Next 48 h forecast ${f2(o.next_48h_in)} in.${mtxt} As of ${o.as_of||NR_TIME}.`}
 window.__nrdbg=()=>({n:NRP.length,v:NRV.length,b:Array.from(NRV.slice(2755*14,2755*14+14)),p:NRP[2755]});
-window.__nr={findPlaces,extractPlace,placeName,get rainTool(){return rainTool},get rainFull(){return rainFull}};
+window.__nr={findPlaces,extractPlace,extractPlace2,rainWin,placeName,get rainTool(){return rainTool},get rainFull(){return rainFull}};
 function localRain(p){const o=rainTool({lat:p.lat,lon:p.lon,label:placeName(p)});if(o.error)return placeName(p)+' is outside the rainfall grid.';
   return `${o.place} has had about ${o.past_24h_in.toFixed(2)} in of rain in the last 24 hours (as of ${NR_TIME}). Last 8 h ${o.past_8h_in.toFixed(2)} in, 48 h ${o.past_48h_in.toFixed(2)} in, 7 days ${o.past_7d_in.toFixed(2)} in${o.last_30d_in!=null?`, 30 days ${o.last_30d_in.toFixed(2)} in`:''}. Next 48 h forecast ${o.next_48h_in.toFixed(2)} in. Model estimate, not a gauge.`}
 
@@ -1236,8 +1265,9 @@ function App(){
     const question=/\?|^(how|what|when|will|is|are|where|which|should|show|rank|tell|give|any)\b/i.test(text)||text.split(/\s+/).length>4;
     capRef.current={};setAlab('');window.__cap=(k,v)=>{capRef.current[k]=v;if(k==='nr'&&v.place){setAlab(v.place);setApl({name:v.place,lat:v.lat,lon:v.lon})}};setApl(null);
     const localFor=it=>{if(STORMQ.test(text)){const L=localStorm(it);capRef.current={...L.cap,fc:summaryFor(it,seriesFor(it))};return L.text}capRef.current={fc:summaryFor(it,seriesFor(it))};return localAnswer(it,seriesFor(it))};
-    const rp=RAINQ.test(text)?extractPlace(text):null;
-    const gp=!question&&!rp?findPlaces(text)[0]:null;if(gp&&!WDP.isHome(gp.lat,gp.lon)&&(/\d{5}/.test(text)||!hits[0]||hits[0].type!=='Town')){capRef.current={};setAlab(placeName(gp));showPlace({name:placeName(gp),lat:gp.lat,lon:gp.lon});const a=localRain(gp);setAnswer(a);setChips(chipsFrom(capRef.current));speak(a);return}
+    const assetAsk=ASSETQ.test(text);const pq=assetAsk?null:(extractPlace(text)||extractPlace2(text));
+    const rp=(RAINQ.test(text)||WINQ.test(text)||(pq&&question&&!STORMQ.test(text)))?pq:null;
+    const gp=!question&&!rp?findPlaces(text)[0]:null;if(gp&&!WDP.isHome(gp.lat,gp.lon)&&(/\d{5}/.test(text)||!hits[0]||hits[0].type!=='Town')){capRef.current={};setAlab(placeName(gp));showPlace({name:placeName(gp),lat:gp.lat,lon:gp.lon});const a=await rainAnswer(gp,text);setAnswer(a);setChips(chipsFrom(capRef.current));speak(a);return}
     if(hits[0]&&!question&&!rp){setSel(hits[0]);const a=localFor(hits[0]);setAnswer(a);setChips(chipsFrom(capRef.current));speak(a);return}
     if(sample){setBusy(true);setAnswer('Thinking…');setChips([]);
       try{const r=await sample(`You are the AI meteorologist inside "Oklahoma Grid & Weather". Its home zone is 20 miles around Bradley, Oklahoma (34.8761 N, 97.7089 W; Grady, McClain, Garvin, Stephens counties), but RAINFALL WORKS FOR ANY PLACE IN THE CONTIGUOUS US. Data snapshot: Saturday Dec 5 2026; rainfall grid as of ${NR_TIME}; Bradley-zone radar 4:50 PM CST. Tornado Watch 708 until 10 PM CST and a Flood Watch until 2 AM CST Sunday cover the Bradley area.
@@ -1252,9 +1282,9 @@ FORECAST / GRID in the Bradley zone: search_assets to resolve a line, substation
 GENERAL WEATHER KNOWLEDGE (how storms, dBZ, flash flooding, soil saturation, wind chill, climate normals, safety, what a watch vs warning means): answer from your own meteorology knowledge in plain words and start that part with "General knowledge:". Typical monthly normals may be given as approximate.
 
 Use tool numbers exactly; never invent measured values. Start with one short headline sentence that answers directly (e.g. "Foster, OK: about 1.42 in in the last 24 hours."), then 1 to 4 short plain sentences. Inches to 2 decimals, times in CST. Call totals model estimates, not gauge readings.\n\nQuestion: ${text}`,{tools:TOOLS,modelTier:'default',onText:({text})=>setAnswer(text)});
-        setAnswer(r.text);setChips(chipsFrom(capRef.current));speak(r.text);const nr=capRef.current.nr;if(nr&&nr.lat!=null)showPlace({name:nr.place,lat:nr.lat,lon:nr.lon},true)}catch(e){if(e&&e.code==='not_granted'){sample=null;setCaps(c=>({...c,sample:false}))}if(rp){capRef.current={};window.__cap=(k,v)=>{capRef.current[k]=v};setAlab(placeName(rp));showPlace({name:placeName(rp),lat:rp.lat,lon:rp.lon},true);const a=localRain(rp);setAnswer(a);setChips(chipsFrom(capRef.current));speak(a);return}const it=hits[0]||sel;setSel(it);const a=localFor(it);setAnswer(a);setChips(chipsFrom(capRef.current));speak(a)}
+        setAnswer(r.text);setChips(chipsFrom(capRef.current));speak(r.text);const nr=capRef.current.nr;if(nr&&nr.lat!=null)showPlace({name:nr.place,lat:nr.lat,lon:nr.lon},true)}catch(e){if(e&&e.code==='not_granted'){sample=null;setCaps(c=>({...c,sample:false}))}if(rp){capRef.current={};window.__cap=(k,v)=>{capRef.current[k]=v};setAlab(placeName(rp));showPlace({name:placeName(rp),lat:rp.lat,lon:rp.lon},true);const a=await rainAnswer(rp,text);setAnswer(a);setChips(chipsFrom(capRef.current));speak(a);return}const it=hits[0]||sel;setSel(it);const a=localFor(it);setAnswer(a);setChips(chipsFrom(capRef.current));speak(a)}
       finally{setBusy(false)}return}
-    if(rp){capRef.current={};window.__cap=(k,v)=>{capRef.current[k]=v};setAlab(placeName(rp));showPlace({name:placeName(rp),lat:rp.lat,lon:rp.lon},true);const a=localRain(rp);setAnswer(a);setChips(chipsFrom(capRef.current));speak(a);return}
+    if(rp){capRef.current={};window.__cap=(k,v)=>{capRef.current[k]=v};setAlab(placeName(rp));showPlace({name:placeName(rp),lat:rp.lat,lon:rp.lon},true);setAnswer('Checking rainfall…');const a=await rainAnswer(rp,text);setAnswer(a);setChips(chipsFrom(capRef.current));speak(a);return}
     const it=hits[0]||sel;setSel(it);const a=(hits[0]?'':'No exact match, showing '+it.label+'. ')+localFor(it);setAnswer(a);setChips(chipsFrom(capRef.current));speak(a)}
   submitRef.current=submit;
   const sugg=useMemo(()=>search(q),[q]);
