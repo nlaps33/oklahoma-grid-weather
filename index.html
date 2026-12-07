@@ -1428,29 +1428,34 @@ const WINDHQ=/\b(drone|fly|flying|flyable|hourly|per hour|each hour|by the hour|
 /* ---------- Kokoro "af_heart" voice, runs on the phone (no key, no server) ---------- */
 const KOKORO_JS='https://cdn.jsdelivr.net/npm/kokoro-js@1.2.1/dist/kokoro.web.js';
 const KW=`import {KokoroTTS} from '${KOKORO_JS}';
-let P=null,cur=0;const ID='onnx-community/Kokoro-82M-v1.0-ONNX';
+let P=null,cur=0,NOGPU=false;const ID='onnx-community/Kokoro-82M-v1.0-ONNX';
 const opt=d=>({dtype:d==='webgpu'?'fp32':'q8',device:d,progress_callback:p=>{if(p&&p.status==='progress'&&/\\.onnx$/.test(p.file||''))postMessage({t:'prog',pct:Math.round(p.progress||0)})}});
-const load=()=>P||(P=(async()=>{let gpu=false;try{gpu=!!(navigator.gpu&&await navigator.gpu.requestAdapter())}catch(e){}
+const load=()=>P||(P=(async()=>{let gpu=false;try{gpu=!NOGPU&&!!(navigator.gpu&&await navigator.gpu.requestAdapter())}catch(e){}
   let tts=null,mode='wasm';
   if(gpu){postMessage({t:'mode',mode:'webgpu'});try{tts=await KokoroTTS.from_pretrained(ID,opt('webgpu'));const a=await tts.generate('Ready.',{voice:'af_heart'});let mx=0;for(const v of a.audio)mx=Math.max(mx,Math.abs(v));if(!(mx>0.01&&mx<5))throw new Error('bad gpu audio');mode='webgpu'}catch(e){console.warn('Kokoro GPU off',String(e));tts=null}}
   if(!tts){postMessage({t:'mode',mode:'wasm'});tts=await KokoroTTS.from_pretrained(ID,opt('wasm'))}
   postMessage({t:'ready',mode});return tts})().catch(e=>{P=null;throw e}));
 onmessage=async e=>{const m=e.data;
-  if(m.t==='load'){try{await load()}catch(err){postMessage({t:'fail',err:String(err)})}return}
+  if(m.t==='load'){NOGPU=!!m.nogpu;try{await load()}catch(err){postMessage({t:'fail',err:String(err)})}return}
   if(m.t==='cancel'){cur=m.id;return}
   if(m.t==='say'){cur=m.id;try{const tts=await load();for(let i=0;i<m.parts.length;i++){if(cur!==m.id)return;const t0=Date.now();const a=await tts.generate(m.parts[i],{voice:'af_heart'});if(cur!==m.id)return;const w=a.toWav();postMessage({t:'audio',id:m.id,i,ms:Date.now()-t0,wav:w},[w])}}catch(err){postMessage({t:'fail',id:m.id,err:String(err)})}}};`;
 let jAud=null,jUrl=null,askByVoice=false;
+const MOBILE=/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Mac/.test(navigator.platform||''));
+/* crash guard: if the phone killed the page while the voice model was loading, never try it again on this phone */
+try{if(localStorage.getItem('okgw-kload')){localStorage.removeItem('okgw-kload');localStorage.removeItem('okgw-kokoro');localStorage.setItem('okgw-kcrash','1')}}catch(e){}
+function niceVoice(){try{const vs=speechSynthesis.getVoices().filter(v=>/^en[-_]US/i.test(v.lang));const pick=re=>vs.find(v=>re.test(v.name));return pick(/(Ava|Samantha|Allison|Zoe|Nicky|Evan).*(Premium|Enhanced)/i)||pick(/Premium|Enhanced/i)||pick(/^(Samantha|Ava|Allison|Nicky|Zoe)/i)||vs.find(v=>v.localService)||vs[0]||null}catch(e){return null}}
+function nativeSay(t){const u=new SpeechSynthesisUtterance(t);const v=niceVoice();if(v)u.voice=v;u.rate=1;speechSynthesis.speak(u)}
 let kW=null,kMode='',kReady=false,kPct=0,kFail=false,kId=0,kQ=[],kPlaying=false,kLast=[],kStat={ms:0,n:0};const kSubs=new Set();
 const kNote=()=>kSubs.forEach(f=>{try{f()}catch(e){}});
 function silentWav(){const n=400,b=new ArrayBuffer(44+n),v=new DataView(b),w=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i))};w(0,'RIFF');v.setUint32(4,36+n,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,8000,true);v.setUint32(28,8000,true);v.setUint16(32,1,true);v.setUint16(34,8,true);w(36,'data');v.setUint32(40,n,true);for(let i=0;i<n;i++)v.setUint8(44+i,128);let s='';new Uint8Array(b).forEach(x=>s+=String.fromCharCode(x));return 'data:audio/wav;base64,'+btoa(s)}
 function jUnlock(){if(!LIVE)return;kStart();try{if(!jAud){jAud=new Audio();jAud.playsInline=true}if(jAud.paused&&!kPlaying){jAud.src=silentWav();const p=jAud.play();p&&p.catch(()=>{})}}catch(e){}}
-function kStart(){if(kW||!LIVE||kFail)return;try{const u=URL.createObjectURL(new Blob([KW],{type:'text/javascript'}));kW=new Worker(u,{type:'module'});kW.onmessage=kMsg;kW.onerror=e=>{kFail=true;kW=null;kNote()};kW.postMessage({t:'load'})}catch(e){kFail=true;kW=null}kNote()}
-function phoneSay(t){try{if(window.speechSynthesis){speechSynthesis.cancel();speechSynthesis.speak(new SpeechSynthesisUtterance(t))}}catch(e){}}
+function kStart(){if(kW||!LIVE||kFail)return;try{if(MOBILE&&localStorage.getItem('okgw-kcrash')){kFail=true;kNote();return}}catch(e){}try{if(MOBILE)localStorage.setItem('okgw-kload','1')}catch(e){}try{const u=URL.createObjectURL(new Blob([KW],{type:'text/javascript'}));kW=new Worker(u,{type:'module'});kW.onmessage=kMsg;kW.onerror=e=>{try{localStorage.removeItem('okgw-kload')}catch(_){}kFail=true;kW=null;kNote()};kW.postMessage({t:'load',nogpu:MOBILE})}catch(e){kFail=true;kW=null}kNote()}
+function phoneSay(t){try{if(window.speechSynthesis){speechSynthesis.cancel();nativeSay(t)}}catch(e){}}
 function kMsg(e){const m=e.data||{};
   if(m.t==='prog'){kPct=m.pct;kNote()}
   else if(m.t==='mode'){kMode=m.mode;kPct=0;kNote()}
-  else if(m.t==='ready'){kReady=true;kMode=m.mode;try{localStorage.setItem('okgw-kokoro','1')}catch(_){}kNote()}
-  else if(m.t==='fail'){console.warn('Kokoro voice',m.err);if(!kReady){kFail=true;try{kW&&kW.terminate()}catch(_){}kW=null;kNote()}if(m.id&&m.id===kId){const rest=kLast.join(' ');kStop();phoneSay(rest)}}
+  else if(m.t==='ready'){kReady=true;kMode=m.mode;try{localStorage.removeItem('okgw-kload');localStorage.setItem('okgw-kokoro','1')}catch(_){}kNote()}
+  else if(m.t==='fail'){console.warn('Kokoro voice',m.err);try{localStorage.removeItem('okgw-kload')}catch(_){}if(!kReady){kFail=true;try{kW&&kW.terminate()}catch(_){}kW=null;kNote()}if(m.id&&m.id===kId){const rest=kLast.join(' ');kStop();phoneSay(rest)}}
   else if(m.t==='audio'&&m.id===kId){kStat.ms+=m.ms;kStat.n++;kLast=kLast.slice(1);kQ.push(new Blob([m.wav],{type:'audio/wav'}));kPump()}}
 function kPump(){if(kPlaying||!kQ.length)return;const bl=kQ.shift(),id=kId;if(!jAud){jAud=new Audio();jAud.playsInline=true}if(jUrl)URL.revokeObjectURL(jUrl);jUrl=URL.createObjectURL(bl);jAud.src=jUrl;kPlaying=true;
   jAud.onended=()=>{if(id!==kId)return;kPlaying=false;kPump()};const p=jAud.play();p&&p.catch(()=>{kPlaying=false})}
@@ -1608,8 +1613,8 @@ function App(){
       d.onState(({state})=>{const l=state==='listening';setLive(l);if(l||!dictOn.current)return;const v=dictBase.current.trim();dictOn.current=0;dictBase.current='';
         if(v)voiceRef.current&&voiceRef.current(v);else setAnswer('I did not catch that. Tap the mic and try again.')})}).catch(()=>{});}
     const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(SR)setCaps(c=>({...c,mic:true}));},[]);
-  useEffect(()=>{const id=setTimeout(()=>{try{if(LIVE&&localStorage.getItem('okgw-kokoro')==='1')kStart()}catch(e){}},2500);return ()=>clearTimeout(id)},[]);
-  function speak(t,force){if(!(force||speakOn||askByVoice)||!t)return;hush();jSay(t).then(ok=>{if(ok)return;if(tts)tts.speak(String(t).slice(0,1500)).catch(()=>{});else if(window.speechSynthesis){speechSynthesis.cancel();speechSynthesis.speak(new SpeechSynthesisUtterance(sayText(t)))}})}
+  useEffect(()=>{const id=setTimeout(()=>{try{if(LIVE&&!MOBILE&&localStorage.getItem('okgw-kokoro')==='1')kStart()}catch(e){}},2500);return ()=>clearTimeout(id)},[]);
+  function speak(t,force){if(!(force||speakOn||askByVoice)||!t)return;hush();jSay(t).then(ok=>{if(ok)return;if(tts)tts.speak(String(t).slice(0,1500)).catch(()=>{});else if(window.speechSynthesis){speechSynthesis.cancel();nativeSay(sayText(t))}})}
   function hush(){jStop();try{tts&&tts.stop&&tts.stop()}catch(e){}try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}}
   function micClick(){
     if(live){if(dict){dict.stop().catch(()=>{})}else if(recRef.current){try{recRef.current.stop()}catch(e){}}return}
